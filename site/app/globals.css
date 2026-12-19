@@ -1,9 +1,28 @@
 * { box-sizing: border-box }
 body { margin: 0; font: 16px/1.55 "Manrope Variable", Arial, sans-serif; color:#151630; background:#fcfcff }
 nav,main,.footerInner { width: min(1160px, 89%); margin: auto }
-header { border-bottom: 1px solid #eee }
-nav,.brand,.github { display:flex; align-items:center }
-nav { height: 78px; gap:30px; font-size:15px; font-weight:500 }
+html { scroll-padding-top:76px }
+header {
+  position:sticky; top:0; z-index:5; background:rgb(255 255 255 / 94%);
+  backdrop-filter:blur(16px); border-bottom:1px solid #e3e5f6;
+}
+.brand,.github { display:flex; align-items:center }
+nav { display:flex; align-items:center; height:60px; gap:30px; font-size:14px; font-weight:700 }
+.homeMark { display:grid; place-items:center; min-height:44px; flex:none }
+.homeMark span { width:31px; height:31px; background:url(/mark.svg) center/contain no-repeat; transition:transform .2s }
+.homeMark:hover span { transform:rotate(-8deg) }
+.sections { display:flex; align-self:stretch; gap:26px }
+.sections a { position:relative; display:flex; align-items:center; color:#575a75; white-space:nowrap }
+.sections a:hover,.sections a[aria-current] { color:#4548da; text-decoration:none }
+.sections a::after {
+  content:""; position:absolute; inset:auto 0 0; height:2px; background:currentColor;
+  transform:scaleX(0); transition:transform .2s;
+}
+.sections a[aria-current]::after,.sections a:hover::after { transform:scaleX(1) }
+nav .github { margin-left:auto; padding:5px 10px; font-size:13px; border-radius:7px; gap:6px }
+nav .githubMark { width:16px; height:16px }
+nav .stars { gap:4px; padding-left:8px; margin-left:2px }
+nav .stars svg { width:14px }
 a { color: inherit; text-decoration:none }
 a:hover { text-decoration:underline; text-underline-offset:4px }
 .brand { margin-right:auto; gap:10px; font-size:22px; font-weight:700; letter-spacing:-1px }
@@ -105,7 +124,6 @@ footer::after {
   code { font-size:13px }
 }
 @media(max-width:850px) {
-  nav { gap:18px; height:68px }
   .hero,.kits { grid-template-columns:1fr }
   .hero { padding:48px 0 22px }
   h1 { font-size:clamp(35px,10.7vw,76px) }
@@ -114,8 +132,10 @@ footer::after {
   h2 { font-size:28px; margin-bottom:20px }
 }
 @media(max-width:560px) {
-  nav>a[href="#kits"] { display:none }
-  nav { font-size:14px; gap:12px }
+  nav { height:52px; width:94%; gap:16px; font-size:13px }
+  .sections { gap:16px }
+  .homeMark span { width:26px; height:26px }
+  nav .github { padding:6px 8px }
   .brand { font-size:18px; gap:6px }
   .brand span { width:24px }
   .github { padding:8px 10px; gap:6px }
@@ -125,7 +145,11 @@ footer::after {
   .command code:before { display:none }
   dialog { padding:22px }
 }
-@media(max-width:365px) { nav>a[href="#guide"] { display:none } }
+@media(max-width:385px) {
+  nav,.sections { gap:10px; font-size:12px }
+  nav .github { padding:5px; gap:3px }
+  nav .stars { padding-left:4px; gap:2px }
+}
 
 html { color-scheme:only light; scroll-behavior:smooth }
 body:has(dialog[open]) { overflow:hidden }
@@ -183,7 +207,6 @@ dialog[open] { animation:enter .25s ease-out }
   .hero>div:first-child { width:min(100%,560px); margin:auto }
 }
 @media(max-width:560px) {
-  nav { gap:8px }
   .choices { gap:2px; justify-content:space-between }
   .choices button { font-size:13px; padding:10px 7px; gap:4px }
   .tag { font-size:11px; padding:5px }
@@ -193,12 +216,10 @@ dialog[open] { animation:enter .25s ease-out }
   .frontend-kit { left:0; top:57% }
   .hero .command { min-height:62px }
 }
-@media(max-width:405px) { nav>a[href="#guide"] { display:none } }
 @media(max-width:355px) { .choices svg { display:none } }
 h1,h2,strong,.brand,h3 { font-family:"Space Grotesk Variable",sans-serif }
 h1>span+span { color:#5155ed }
 .period { color:#ffac27 }
-header { background:white; border-color:#e5e6f5 }
 .hero p { font-size:clamp(16px,1.33vw,18px); max-width:490px; font-weight:500 }
 .github { background:#191a35; border-color:transparent; font-weight:700 }
 .choices button { font-weight:700 }

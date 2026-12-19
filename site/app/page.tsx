@@ -134,6 +134,48 @@ function Kit({ kit }: {kit: typeof kits[number]}) {
   </article>;
 }
 
+const sections = [
+  { id: "top", label: "Install" },
+  { id: "kits", label: "Skills" },
+  { id: "guide", label: "How to use" },
+];
+
+function Header({ stars }: { stars: number | null }) {
+  const [active, setActive] = useState("top");
+  useEffect(() => {
+    const targets = sections.map(({ id }) => document.getElementById(id));
+    function update() {
+      const line = Math.max(150, window.innerHeight * 0.3);
+      const current = targets.findLast(target => target && target.getBoundingClientRect().top <= line);
+      const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+      setActive(atEnd ? "guide" : current?.id ?? "top");
+    }
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update);
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+
+  return (
+    <header>
+      <nav aria-label="Main navigation">
+        <a className="homeMark" href="#top" aria-label="DVA Skills home"><span/></a>
+        <div className="sections">
+          {sections.map(({ id, label }) => (
+            <a key={id} href={`#${id}`} aria-current={active === id ? "location" : undefined}>
+              {label}
+            </a>
+          ))}
+        </div>
+        <GitHubLink stars={stars}/>
+      </nav>
+    </header>
+  );
+}
+
 export default function Home() {
   const stars = useGitHubStars();
   const [selected, select] = useState("");
@@ -149,13 +191,8 @@ export default function Home() {
     </div>
   );
   return <>
-    <header id="top"><nav>
-      <a className="brand" href="#"><span/>DVA Skills</a>
-      <a href="#kits">Skills</a>
-      <a href="#guide">How to use</a>
-      <GitHubLink stars={stars}/>
-    </nav></header>
-    <main>
+    <Header stars={stars}/>
+    <main id="top">
       <section className="hero">
         <div>
           <h1><span>Give your agent</span><span>new skills<span className="period">.</span></span></h1>
