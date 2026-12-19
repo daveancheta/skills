@@ -1,14 +1,44 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Stack } from "./stack";
 
-const repo = "https://github.com/daveancheta/skills";
+const repository = "daveancheta/skills";
+const repo = `https://github.com/${repository}`;
+
+function GitHubLink() {
+  const [stars, setStars] = useState<number | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetch(`https://api.github.com/repos/${repository}`, { signal: controller.signal })
+      .then(response => response.ok ? response.json() : null)
+      .then(data => {
+        if (Number.isSafeInteger(data?.stargazers_count)) setStars(data.stargazers_count);
+      })
+      .catch(() => { /* Keep the repository link usable offline or when rate-limited. */ });
+    return () => controller.abort();
+  }, []);
+
+  const count = stars === null ? "" : `, ${stars} ${stars === 1 ? "star" : "stars"}`;
+  return (
+    <a className="github" href={repo} aria-label={`Star ${repository} on GitHub${count}`}>
+      <span className="githubMark" aria-hidden="true" />
+      <span>GitHub</span>
+      <span className="stars">
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="currentColor">
+          <path d="m12 1 3.4 7 7.6 1.1-5.5 5.4 1.3 7.6-6.8-3.6-6.8 3.6 1.3-7.6L1 9.1 8.6 8Z"/>
+        </svg>
+        {stars === null ? "Star" : stars.toLocaleString("en-US")}
+      </span>
+    </a>
+  );
+}
 const kits = [
   {
     name: "frontend-kit", title: "Frontend Kit",
     summary: "Build accessible, monochrome interfaces with React, Tailwind CSS, and shadcn/ui.",
-    prompt: "Use frontend-kit to build a dashboard for freelance designers. Put overdue invoices first and include a client filter, light and dark modes, and an empty state.",
+    prompt: "Use frontend-kit to build a dashboard for freelance designers. Put overdue invoices first and include a client filter, a light theme, and an empty state.",
     icon: "M3 4h18v16H3zM3 9h18M9 9v11",
   },
   {
@@ -103,28 +133,30 @@ function Kit({ kit }: {kit: typeof kits[number]}) {
 export default function Home() {
   const [selected, select] = useState("");
   const [paused, pause] = useState(false);
-  const [dark, setDark] = useState(false);
+  const command = `npx skills add daveancheta/skills --skill ${selected || '"*"'}`;
+  const prompt = kits.find(kit => kit.name === selected)?.prompt ??
+    "Use frontend-kit and web-kit to build a client portal for a design studio. Add Google sign-in, a project list, and a mobile-friendly dashboard.";
+  const choices = (
+    <div className="choices" role="group" aria-label="Choose skills to install">
+      <button aria-pressed={!selected} onClick={() => select("")}>Both kits</button>
+      {kits.map(kit => <button key={kit.name} aria-pressed={selected === kit.name}
+        onClick={() => select(kit.name)}><Icon path={kit.icon}/>{kit.title}</button>)}
+    </div>
+  );
   return <>
     <header><nav>
       <a className="brand" href="#"><span/>DVA Skills</a>
       <a href="#kits">Skills</a>
       <a href="#guide">How to use</a>
-      <button className="theme" aria-label="Dark mode" aria-pressed={dark} onClick={() => setDark(!dark)}>
-        <Icon path={dark ? "M12 7a5 5 0 1 0 .01 0M12 1v2m0 18v2M1 12h2m18 0h2M4 4l2 2m12 12 2 2M4 20l2-2M18 6l2-2" : "M21 14A9 9 0 0 1 10 3a9 9 0 1 0 11 11Z"}/>
-      </button>
-      <a className="github" href={repo}>GitHub <Icon path="M5 19 19 5M6 5h13v13"/></a>
+      <GitHubLink/>
     </nav></header>
     <main>
       <section className="hero">
         <div>
           <h1><span>Give your agent</span><span>new skills<span className="period">.</span></span></h1>
           <p>Two installable kits for coding agents. Go from a rough idea to a React interface or a full-stack Next.js app.</p>
-          <div className="choices" role="group" aria-label="Choose skills to install">
-            <button aria-pressed={!selected} onClick={() => select("")}>Both kits</button>
-            {kits.map(kit => <button key={kit.name} aria-pressed={selected === kit.name}
-              onClick={() => select(kit.name)}><Icon path={kit.icon}/>{kit.title}</button>)}
-          </div>
-          <Copy key={selected} value={`npx skills add daveancheta/skills --skill ${selected || '"*"'}`}/>
+          {choices}
+          <Copy key={selected} value={command}/>
         </div>
         <div className="scene" data-kit={selected} data-paused={paused}
           onPointerMove={event => {
@@ -150,18 +182,35 @@ export default function Home() {
       <section id="kits">
         <div className="sample">
           <span>Try this prompt</span>
-          <Copy key={selected} prompt value={kits.find(kit => kit.name === selected)?.prompt ??
-            "Use frontend-kit and web-kit to build a client portal for a design studio. Add Google sign-in, a project list, and a mobile-friendly dashboard."}/>
+          <Copy key={selected} prompt value={prompt}/>
         </div>
         <h2>Meet the kits</h2>
         <div className="kits">{kits.map(kit => <Kit key={kit.name} kit={kit}/>)}</div>
       </section>
       <section id="guide">
-        <h2>How to use</h2>
-        <ol>
-          <li><h3>Choose a skill</h3>Select one kit or both at the top of the page, then copy the install command.</li>
-          <li><h3>Run it in your terminal</h3>From your project folder, run the command with Node.js installed. Select your coding agent when prompted.</li>
-          <li><h3>Give your agent a task</h3>Start your prompt with <code>Use frontend-kit</code> or <code>Use web-kit</code>. Describe your app, who uses it, and what they need to do.</li>
+        <h2>How to use DVA Skills</h2>
+        <ol role="list">
+          <li>
+            <div>
+              <h3>Pick your kit</h3>
+              <p>Choose Frontend Kit for UI work, Web Kit for a full-stack app, or both to combine them.</p>
+            </div>
+            {choices}
+          </li>
+          <li>
+            <div>
+              <h3>Install from your terminal</h3>
+              <p>With <a href="https://nodejs.org/">Node.js</a> installed, run this command in your project folder. Select your coding agent when prompted.</p>
+            </div>
+            <Copy key={selected} value={command}/>
+          </li>
+          <li>
+            <div>
+              <h3>Send your first prompt</h3>
+              <p>Paste this example into your agent’s chat. Keep the kit names and swap in your own project details.</p>
+            </div>
+            <Copy key={selected} value={prompt} prompt/>
+          </li>
         </ol>
       </section>
     </main>
