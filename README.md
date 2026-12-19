@@ -20,7 +20,7 @@ npx skills add daveancheta/skills --skill "*"
 **Install a single kit**
 
 ```sh
-npx skills add daveancheta/skills --skill fullstack-kit //frontend-kit
+npx skills add daveancheta/skills --skill fullstack-kit # or frontend-kit
 ```
 
 To install the frontend kit instead, replace `fullstack-kit` with `frontend-kit`.
