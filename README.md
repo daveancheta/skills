@@ -17,17 +17,13 @@ Run one of these [Skills CLI](https://github.com/vercel-labs/skills) commands fr
 npx skills add daveancheta/skills --skill "*"
 ```
 
-**Install only fullstack-kit**
+**Install a single kit**
 
 ```sh
-npx skills add daveancheta/skills --skill fullstack-kit
+npx skills add daveancheta/skills --skill fullstack-kit //frontend-kit
 ```
 
-**Install only frontend-kit**
-
-```sh
-npx skills add daveancheta/skills --skill frontend-kit
-```
+To install the frontend kit instead, replace `fullstack-kit` with `frontend-kit`.
 
 Once installed, paste one of the example prompts below into your agent chat.
 
