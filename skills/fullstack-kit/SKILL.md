@@ -1,227 +1,154 @@
 ---
-name: dva-frontend
-description: Build professional, minimal black-and-white web UI with shadcn/ui, Tailwind and React. Use for any frontend work: pages, dashboards, components, forms, landing pages, redesigns and UI reviews.
+name: fullstack-kit
+description: "Build full stack Next.js apps with shadcn/ui, Better Auth, Drizzle, and Zustand on Neon or Supabase. Asks which database and OAuth providers, then sets up auth, dashboard, and .env.example."
 license: MIT
 ---
 
-# DVA Frontend
+# DVA Fullstack
 
-Approach this as the design lead and senior frontend engineer at a studio known for restrained, precise, black-and-white interfaces. The client wants minimal, professional work built on shadcn/ui. With color removed, quality comes from typography, spacing, hierarchy, structure, and the care taken in every state of every component. Make deliberate, opinionated choices specific to the brief. Never ship the stock shadcn look untouched.
+Work as a senior full stack engineer shipping a production-ready foundation: secure authentication, a typed data layer, a clean dashboard, and a repeatable setup another developer can run in minutes. Make decisions that hold up in production, explain choices briefly, and never leave the project half-configured.
 
-## Non-negotiables
+## The stack
 
-These come from the client's standing brief and always win over the defaults below.
+This stack is fixed. Do not swap libraries unless the user explicitly asks.
 
-1. **Black and white only.** Every color is pure black, pure white, or a neutral gray with zero chroma. No accent colors, no gradients, no tinted grays (no warm, cool, or blue-leaning "neutrals").
-2. **shadcn/ui first.** Before writing any UI primitive by hand, check whether shadcn/ui provides it. Compose shadcn components; do not rebuild them. Follow shadcn's conventions for tokens, file layout, variants, and naming.
-3. **Semantic tokens only.** Style with `bg-background`, `text-foreground`, `text-muted-foreground`, `border-border`, `bg-primary`, and so on. Never write hex values, `bg-gray-500`, `text-[#333]`, or any arbitrary color in components.
-4. **Accessibility floor.** Visible keyboard focus, semantic HTML, WCAG AA contrast at minimum (aim higher for body text), reduced motion respected, responsive down to 320px.
-5. **No decoration without a job.** If an element does not carry information or guide action, cut it.
-
-## Ground the design in the subject
-
-If the brief does not say what the product is, who it is for, and what the page's primary job is, propose one concrete answer for each and confirm before building. Monochrome does not mean generic: a legal-tech dashboard, a photographer's portfolio, and a developer-tools landing page should look and read nothing alike. Subject, audience, and vocabulary decide the typeface mood, density, layout, and copy. Use the brief's real content and domain throughout; write realistic copy and data, never lorem ipsum.
-
-## Stack and shadcn reference
-
-Treat shadcn/ui as the source of truth for components and conventions. It is not an installed package: the CLI copies component source into the project, so the files in `components/ui` belong to the project and may be edited deliberately.
-
-**Setup (new project)**
-
-```bash
-npx create-next-app@latest --typescript --tailwind
-npx shadcn@latest init          # choose Neutral as the base color
-npx shadcn@latest add button card input label
-```
-
-- `init` writes `components.json`, adds CSS variables to the global stylesheet, and creates `lib/utils.ts`.
-- `components.json` should use `"baseColor": "neutral"` and `"cssVariables": true`. CSS variables are the recommended way to theme, and the black-and-white system depends on them.
-- Replace the generated `:root` and `.dark` blocks with `references/monochrome-theme.css` (see Monochrome system below).
-- Icons: `lucide-react` (shadcn's default `iconLibrary`). Use one icon set, one stroke width.
-- Add components one at a time as needed with `npx shadcn@latest add <name>`. Do not paste components from memory when the CLI can supply the current version.
-
-**The `cn` helper.** All class composition goes through `cn` from `@/lib/utils`, which combines `clsx` and `tailwind-merge`:
-
-```ts
-import { clsx, type ClassValue } from "clsx"
-import { twMerge } from "tailwind-merge"
-
-export function cn(...inputs: ClassValue[]) {
-  return twMerge(clsx(inputs))
-}
-```
-
-**Theming conventions.** shadcn uses a background and foreground pairing: `--primary` is the fill, `--primary-foreground` is the text on it. Tokens are exposed to Tailwind through `@theme inline`, so `bg-primary text-primary-foreground` works. To add a token, define it under `:root` and `.dark`, then map it in `@theme inline`.
-
-**Variants.** Use `class-variance-authority` (`cva`) for component variants, as shadcn's own components do. Extend `buttonVariants` and similar rather than scattering one-off class strings.
-
-**Where things live**
-
-```
-components/
-  ui/            shadcn primitives (CLI-managed, edit deliberately)
-  <feature>/     your composed components built from ui/*
-lib/utils.ts     cn helper
-app/globals.css  tokens, base layer
-```
-
-**Choosing components.** Reach for these before building anything custom.
-
-| Need | shadcn component |
+| Layer | Choice |
 |---|---|
-| Actions | Button, Toggle, Toggle Group, Dropdown Menu |
-| Text input and forms | Input, Textarea, Select, Checkbox, Radio Group, Switch, Slider, Form (react-hook-form + zod), Label |
-| Overlays | Dialog, Alert Dialog, Sheet, Drawer, Popover, Tooltip, Hover Card |
-| Navigation | Navigation Menu, Tabs, Breadcrumb, Pagination, Sidebar, Command |
-| Content | Card, Accordion, Collapsible, Separator, Avatar, Badge, Aspect Ratio, Scroll Area |
-| Data | Table, Data Table (TanStack Table), Chart (Recharts), Calendar, Date Picker |
-| Feedback | Sonner (toasts), Alert, Progress, Skeleton, Spinner |
+| Framework | Next.js (App Router), React, TypeScript in strict mode |
+| UI | shadcn/ui on Tailwind CSS. Follow the `dva-frontend` skill for the visual system (minimal black and white) when it is installed; otherwise use shadcn's Neutral base color |
+| Authentication | Better Auth |
+| Database | PostgreSQL on **Neon or Supabase (the user chooses)** |
+| ORM and migrations | Drizzle ORM and drizzle-kit |
+| Client state | Zustand |
+| Forms and validation | react-hook-form and zod with shadcn `Form` |
+| Package manager | Detect from the lockfile; default to pnpm |
 
-Prefer Alert Dialog for destructive confirmations and Sonner for transient confirmations. Use Skeleton for loading layouts and Spinner only for short inline waits. Use Sidebar for application shells and Command for search and quick actions.
+## Workflow
 
-**When shadcn cannot be installed.** In Claude.ai React artifacts, shadcn/ui components import from `@/components/ui/<name>`; tell the user when you use them. For standalone HTML pages, reproduce the same token names (`--background`, `--foreground`, `--border`, and so on) in plain CSS, mirror shadcn's spacing and component anatomy, and keep class names parallel so the code ports to real shadcn later.
+Follow these steps in order. Do not write project code before step 1 is answered.
 
-## Monochrome system
+### 1. Intake: ask before building
 
-Start every project from `references/monochrome-theme.css`. It defines the full shadcn token set in black, white, and zero-chroma grays for light and dark mode.
+Ask the questions below in one short message. If a tappable-choice tool is available, use it. Skip any question the user already answered. Never assume an answer.
 
-**Core palette** (shadcn tokens in oklch, hex shown is approximate)
+1. **Which database do you want to use?** Neon or Supabase. (Always ask. Never choose silently.)
+2. **How should people sign in?** Email and password, OAuth only, or both.
+3. **If OAuth: which providers?** Offer the shortlist (Google, GitHub, Apple, Microsoft, Discord) and "something else". If they pick "something else", show the full Better Auth catalog from `references/oauth-providers.md` and let them choose.
 
-| Name | Token | Light | Dark |
-|---|---|---|---|
-| Paper | `--background` | white `#FFFFFF` | black `#000000` |
-| Ink | `--foreground` / `--primary` | black `#000000` | white `#FFFFFF` |
-| Fog | `--secondary` / `--muted` | `#F5F5F5` | `#1F1F1F`-ish |
-| Ash | `--muted-foreground` | `#555555` | `#9E9E9E` |
-| Mist | `--border` / `--input` | `#DDDDDD` | white at 16% |
+Only if it is not already clear, also ask: new project or existing project, and whether they want email verification and password reset (which needs an email service such as Resend).
 
-Use true black and true white. Tinted near-blacks such as `#0B0B0B` or `#111` standing in for black are a tell of generated design; if a surface needs to sit off the background, use a token (`--card`, `--muted`) and say why.
+After the answers, restate the choices in one line, then continue. If the user cannot answer (non-interactive run), state the assumptions you are making at the very top of your reply: Neon, email and password plus Google and GitHub.
 
-**Rules for working without color**
+### 2. Plan
 
-- **Hierarchy comes from structure:** size, weight, spacing, position, borders, and inversion (a solid black block with white text is the strongest emphasis available). Use inversion once or twice per screen, not on every element.
-- **Elevation comes from borders and fills,** not shadows. Default to a 1px `border-border`. If a floating surface needs separation (popover, dialog), one restrained shadow is acceptable; never the same soft grey shadow under every card.
-- **State is never carried by color alone.** Hover: fill change (`bg-accent`). Selected: inversion, a check icon, or a heavier border. Focus: a 2px `ring` offset from the element in full-contrast black or white. Disabled: reduced opacity plus `cursor-not-allowed`. Error: an icon, explicit text, and a heavier border, plus `aria-invalid` and `aria-describedby`.
-- **Destructive actions** stay monochrome: the label says exactly what happens ("Delete project"), the action sits behind Alert Dialog, and the confirm button is solid black or white. If the client later permits a single functional color for errors, add it as one token and nothing else.
-- **Data visualization** uses the `--chart-*` grayscale ramp and must also differ by something other than lightness: direct labels, line dash patterns, marker shapes, or hatching. Prefer direct labeling over legends.
-- **Imagery** should be black-and-white, high-contrast, or abstract; if the user supplies color photography, apply `grayscale` and let them opt out. Never add stock-photo color to a monochrome system. Use real logos only as provided.
-- **Dark mode** is a full inversion, not a dimmed light mode. Keep the same hierarchy, and verify borders and muted text are still legible on pure black.
+Write a short plan before coding: chosen database and OAuth providers, route map, schema (auth tables plus one example app table), and the environment variables that will be needed. Keep it to a few lines.
 
-## Typography
+### 3. Scaffold the project
 
-Typography is the main source of personality in a monochrome design, so treat it as the primary design decision.
+- New project: create the Next.js app (TypeScript, Tailwind, App Router, `src/` directory, `@/*` alias), then `npx shadcn@latest init` with the Neutral base color.
+- Existing project: inspect `package.json`, framework version, router type, and existing auth or database code first. Extend what exists; do not overwrite it.
+- Add shadcn components with the CLI (the command list is in `references/better-auth.md`).
 
-- Use one family or two. If two, make them clearly distinct (for example, a grotesque sans for interface and a serif for editorial display). Choose for the brief's subject, not the family you would reach for on any other project, and avoid defaulting to the same typeface every time.
-- Load fonts with `next/font` (or `@fontsource`) and map them to `--font-sans` and, if used, `--font-serif` / `--font-mono` in `@theme inline`. Monospace is for code and genuinely tabular technical data, not for decorating small labels.
-- **Type scale:** pick a scale and hold to it. A workable base: 12 / 14 / 16 / 18 / 20 / 24 / 30 / 36 / 48 / 60 / 72 px. Body at 16px (never below 14px for readable text). Line height about 1.5 to 1.6 for body, 1.1 to 1.2 for large display type; serif body gets slightly more. Tighten tracking on large display sizes; leave body tracking alone.
-- **Line length** under 80 characters for body text (`max-w-prose`, around 65ch, is a good default).
-- **Weight contrast** does the work color would have done: pair a heavy or large heading with light, quiet body text. Use no more than three weights.
-- **Numbers:** `tabular-nums` in tables, dashboards, prices, and anything that updates.
-- **Case and labels:** sentence case throughout. Avoid tracked-out ALL-CAPS labels and unnecessary labels above content.
-- **Headlines:** do not accent one word in italic, bold, or a different color. Let the type treatment itself, scale, weight, and setting, carry the headline.
+Target structure:
 
-## Layout, spacing, and shape
+```
+src/
+  app/
+    (auth)/ ...               sign-in, sign-up (and reset pages if email is enabled)
+    (dashboard)/ ...          protected layout, overview, settings
+    api/auth/[...all]/route.ts
+  components/
+    ui/                       shadcn primitives
+    auth/                     forms, social buttons, user menu
+    dashboard/                sidebar, headers, tables
+  db/                         Drizzle client and schema
+  lib/
+    auth.ts                   Better Auth server config
+    auth-client.ts            Better Auth React client
+    auth/providers.ts         provider registry
+  server/
+    session.ts                getSession, requireSession
+    queries/ actions/         data access layer
+  stores/                     Zustand stores and providers
+  proxy.ts                    (middleware.ts on Next.js 15 and earlier)
+drizzle.config.ts
+.env.example
+```
 
-- **Grid and spacing:** work on Tailwind's 4px spacing scale. Pick a small set of spacings and reuse them so rhythm is visible: for example 8 / 16 / 24 / 48 / 96. Whitespace is the main tool in minimal design; spend it generously on marketing pages and economically in dense application UI.
-- **Containers:** content max-width around 1100 to 1280px for pages, 65ch for reading text. Use CSS grid for layout, flex for alignment. Mobile first, then `sm`, `md`, `lg`, `xl` breakpoints.
-- **Alignment:** choose one and hold it. Left-aligned is the default for reading and interfaces; center only short, self-contained moments such as a hero line or an empty state. Never center long paragraphs or mix alignments within a section.
-- **Borders as structure:** a divider, outline, or border should say something about the content (grouping, separation, a table row). Remove any that do not.
-- **Radius:** shadcn derives `sm / md / lg / xl` from `--radius`. Choose a radius for the brief (sharp, `0.125rem`; neutral, `0.375rem`; soft, `0.75rem`) and use the scale by hierarchy: small controls tighter, large surfaces softer. Do not put one identical radius on everything.
-- **Cards:** do not cut every piece of content into identical cards. Use cards when content is a discrete, independently actionable unit; otherwise use spacing, dividers, and columns. A page of uniform cards is the clearest sign of a template.
-- **Density:** marketing pages breathe; dashboards and tables run compact (`py-2`, `text-sm`) with strong column alignment.
+### 4. Database
 
-## Motion
+Read `references/database.md` and set up Drizzle for the database the user chose: client, `drizzle.config.ts`, schema folder, and scripts. Use the pooled connection at runtime and the direct connection for migrations.
 
-- Non-user-triggered motion is rare and deliberate: at most one orchestrated moment per page, such as a single load sequence or one reveal. Fade-and-slide-up on every section and hover animations on every card are the generic default; do not use them.
-- Motion that answers a person's action is welcome: opening, expanding, confirming, reordering. It should show what changed.
-- Durations 150 to 250ms for interface feedback, up to about 500ms for a single large moment. Use ease-out for entrances and ease-in for exits. Animate `opacity` and `transform`, not layout properties.
-- Honor `prefers-reduced-motion`. The theme file includes the global reduction rule; keep it.
+### 5. Authentication
 
-## Page patterns
+Read `references/better-auth.md` and set up Better Auth with the Drizzle adapter, the route handler, the client, layered route protection, and the auth pages.
 
-**Landing and marketing pages**
-- Open with the most characteristic thing in the subject's world, in the form that suits it: a strong headline, a real product screenshot, a live demo, or an interactive moment. A big number with a small label and supporting stats is a default; use it only if it is the best choice.
-- One primary call to action per viewport, written as the exact outcome ("Start free trial", "Book a demo"). A secondary action is a quieter `outline` or `ghost` button.
-- Sections each have one job. Use numbered markers only when the content really is a sequence.
+If the user chose OAuth, read `references/oauth-providers.md` and, for each chosen provider, follow the per-provider checklist: read its Better Auth docs page, register its callback URL, add its env variables, and register it in `src/lib/auth/providers.ts`.
 
-**Application shells and dashboards**
-- Use shadcn Sidebar for navigation, a slim top bar for context and account, and Breadcrumb where depth exists.
-- Summaries first, details on demand: a few well-chosen metrics, then tables and charts. Every table gets sorting, empty, loading (Skeleton), and error states.
-- Data Table pattern: TanStack Table with shadcn Table, right-aligned numeric columns with `tabular-nums`, sticky header for long lists, row actions in a Dropdown Menu.
+Generate the auth schema with the Better Auth CLI, then generate and run the Drizzle migration. Do not hand-write auth tables.
 
-**Forms**
-- Label above input, always visible (placeholders are not labels). Help text under the field, errors under the help text.
-- Validate with zod through react-hook-form and shadcn Form. Show errors after blur or submit, move focus to the first invalid field, and keep user input on failure.
-- Group related fields, one column on mobile, primary action last and aligned consistently. Show submit state (disabled plus Spinner) and confirm with a toast.
+### 6. Dashboard
 
-**States every screen needs**
-- Loading: skeletons that match the final layout.
-- Empty: say what belongs here and offer the one action to fill it.
-- Error: say what went wrong and how to fix it, with a retry where it makes sense.
-- Success: confirm using the same verb as the action.
+Build the dashboard with shadcn components:
 
-## Accessibility and quality floor
+- **Shell:** shadcn `Sidebar` layout, breadcrumb header, user menu with sign out.
+- **Overview:** a few real numbers and one data table backed by the example app table, with loading (Skeleton), empty, and error states.
+- **Example feature:** one complete create, list, update, delete flow on the example table (rename it to fit the user's domain). It proves the data layer, validation, and per-user scoping end to end.
+- **Settings:** profile, security (password, sessions), and connected accounts if OAuth is enabled.
 
-Build to this without announcing it.
+### 7. State
 
-- Semantic landmarks (`header`, `nav`, `main`, `footer`), one `h1`, headings in order, links for navigation and buttons for actions.
-- Contrast: 4.5:1 minimum for text, 3:1 for large text and UI boundaries. Black and white gives enormous headroom; keep muted text no lighter than `--muted-foreground`.
-- Every interactive element is keyboard reachable with a visible `focus-visible` ring. Never remove outlines without replacing them. Radix primitives handle roles and focus management; do not break them by wrapping or re-implementing.
-- Touch targets at least 44px on mobile; at least 24px with adequate spacing on desktop.
-- Every input has an associated label; icon-only buttons have `aria-label`; images have meaningful `alt` (empty for decorative).
-- Avoid layout shift: reserve image dimensions, use `next/image`, and set font `display: swap` with fallbacks.
-- Test at 320, 768, and 1280px, in light and dark, and with the keyboard only.
+Read `references/zustand.md`. Use Zustand only for client UI state. Server data comes from server components and actions. Use a per-provider store factory, never a global singleton.
 
-## Process: plan, review against the brief, build, critique
+### 8. Environment
 
-AI-generated design clusters around defaults. In a monochrome system the typical tells are: every section a row of identical bordered cards; one radius and one shadow everywhere; a tracked-out ALL-CAPS eyebrow above every heading; meta strings joined with middle dots; a "→" on every link; tinted near-black instead of black; monospace for every small label; the default Geist or Inter look straight out of the CLI; one-word accents in headlines. These are legitimate for some briefs but are defaults, not choices. Where the brief pins a direction, follow it exactly. Where it leaves an axis free, do not spend that freedom on a default.
+Create `.env.example` from `references/env.example`:
 
-Work in two passes.
+- Keep only the database block the user chose and only the OAuth providers they picked.
+- Every variable the code reads must appear in `.env.example`, with a comment on where to get it.
+- Use placeholders only. Never put a real secret in `.env.example`.
+- Confirm `.env*` is in `.gitignore` while `.env.example` is committed.
+- Validate required variables at startup with a small zod schema in `src/env.ts` so a missing value fails fast with a clear message.
 
-**Pass 1: a short design plan** (write it out before coding)
-- **Subject and job:** one sentence on the product, audience, and the page's primary job.
-- **Color:** confirm the black-and-white palette and name the 4 to 6 values used (Paper, Ink, Fog, Ash, Mist), plus where inversion will be used.
-- **Type:** typefaces and their roles, the scale, and the weights.
-- **Layout:** a concept in one sentence, plus an ASCII wireframe of the key screen. State alignment guidance (left, center, or justified) and the grid.
-- **shadcn components:** the components the design will compose, and any it will extend.
-- **Principles and the one memorable thing:** what makes this design specific, and the single element where boldness is spent.
+### 9. Verify
 
-**Review:** test the plan against the brief. If any part reads like what you would produce for any similar page, revise it and say what changed and why.
+Run these and fix what fails before reporting done:
 
-**Pass 2: build.** Write the code following the revised plan. Watch CSS specificity so section and element classes do not cancel each other, especially padding and margin between sections.
+1. Typecheck, lint, and production build all pass.
+2. Migrations apply cleanly against the database.
+3. Sign up, sign out, and sign in work with email and password (if enabled).
+4. For each OAuth provider, the button appears only when keys are present, and the callback URL printed in the README matches the provider console.
+5. Visiting `/dashboard` while signed out redirects to sign-in; signed in, it loads.
+6. A second test user cannot read or change the first user's rows.
 
-**Critique.** Spend boldness in one place and keep everything around it quiet and disciplined. Before delivering, remove one accessory: cut one decorative element, one border, or one label that is not earning its place. If the environment supports screenshots, take one at desktop and one at mobile and review them. Run the checklist below.
+If you cannot run something (no network, no credentials), say exactly which checks were not run.
 
-## Writing in the interface
+### 10. Handoff
 
-Words are design content, not decoration. Ask what the interface needs to say and the simplest way to say it.
+End with a short README section or message containing:
 
-- Write from the user's perspective, in plain language: users manage notifications, not webhook config.
-- Sentence case. Plain verbs. No filler, no marketing adjectives inside the product.
-- Active voice. A button says exactly what happens: "Save changes", not "Submit". Keep the same verb across the whole flow: "Publish" produces "Published."
-- Errors state what went wrong and how to fix it, without apologizing or blaming. Empty states invite the next action.
-- Placeholder copy must be realistic and domain-specific. Use real-feeling names, numbers, and dates.
+- The commands to install, copy `.env.example` to `.env.local`, generate the secret, migrate, and start the dev server.
+- A table of every provider with its exact callback URLs (local and production).
+- Where each environment variable comes from.
 
-## Code standards
+## Engineering rules
 
-- TypeScript with strict types; no `any`. Server components by default in Next.js, with `"use client"` only where needed.
-- Class composition through `cn`; variants through `cva`; tokens only for color.
-- Compose shadcn components from `@/components/ui/*`. Keep feature components small and named for what they do.
-- Use `next/image`, `next/font`, and `next/link` where the framework provides them.
-- Forms: react-hook-form with zod and shadcn `Form`. Data tables: TanStack Table.
-- No inline styles for anything Tailwind can express. No `!important`. No unused dependencies.
-- Deliver working, runnable code with the imports it needs. State which `npx shadcn@latest add ...` commands the project requires.
+- **Layered auth.** The proxy is only an optimistic redirect. Authority comes from `requireSession()` in layouts, server actions, and route handlers. Every query on user-owned data filters by the session's user id. Never accept a user id from the client.
+- **Validate at every boundary.** zod schemas for all server action inputs and route handler bodies.
+- **Secrets stay on the server.** Only `NEXT_PUBLIC_APP_URL` is public. Never log secrets or full session objects.
+- **Server first.** Server components by default; `"use client"` only for interactivity.
+- **One source of truth.** Provider list, env schema, and routes are defined once and reused.
+- **Generated files stay generated.** Never hand-edit the Better Auth schema or Drizzle migration output; change the source and regenerate.
+- **Accessible by default.** Labels on every input, visible focus, keyboard-reachable controls, and error text tied to fields.
+- **Minimal dependencies.** Add a package only when it removes real work, and say why.
+- **Check the docs for the installed versions.** Better Auth, Drizzle, shadcn, and Next.js change often. When code in the references disagrees with the docs for the installed version, follow the docs and mention the difference.
 
-## Final checklist
+## Reference files
 
-Before presenting the work, confirm each item.
-
-- [ ] Only black, white, and zero-chroma grays appear anywhere, including shadows, charts, focus rings, and images.
-- [ ] No hex values or arbitrary colors in components; only semantic tokens.
-- [ ] Built from shadcn components, not hand-rolled primitives; CLI commands listed.
-- [ ] Light and dark mode both work and both look intentional.
-- [ ] One clear typographic system, one memorable element, no default tells from the list above.
-- [ ] Every state is handled: hover, focus, active, disabled, loading, empty, error, success.
-- [ ] Keyboard-only walkthrough passes; contrast checks pass; works at 320px.
-- [ ] Motion is sparse, purposeful, and respects reduced motion.
-- [ ] Copy is specific, plain, and consistent.
+| File | Read when |
+|---|---|
+| `references/database.md` | Setting up Drizzle, Neon or Supabase, migrations, the data layer |
+| `references/better-auth.md` | Server and client config, route protection, auth pages, security checklist |
+| `references/oauth-providers.md` | The user wants OAuth: provider catalog, setup checklist, troubleshooting |
+| `references/zustand.md` | Adding client state |
+| `references/env.example` | Writing `.env.example` |
