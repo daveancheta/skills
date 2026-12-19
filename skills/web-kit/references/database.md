@@ -11,7 +11,7 @@ pnpm add -D drizzle-kit dotenv
 
 Use the project's package manager (detect from the lockfile).
 
-## 2. Client: `src/db/index.ts`
+## 2. Client: `db/index.ts`
 
 ```ts
 import { drizzle } from "drizzle-orm/postgres-js";
@@ -49,7 +49,7 @@ if (!url) throw new Error("Set DATABASE_URL_DIRECT (preferred) or DATABASE_URL")
 
 export default defineConfig({
   dialect: "postgresql",
-  schema: "./src/db/schema/index.ts",
+  schema: "./db/schema/index.ts",
   out: "./drizzle",
   dbCredentials: { url },
 });
@@ -60,7 +60,7 @@ Migrations use the **direct** (unpooled) connection. Schema changes need a stabl
 ## 4. Schema layout
 
 ```
-src/db/
+db/
   index.ts            client
   schema/
     index.ts          export * from "./auth"; export * from "./app";
@@ -96,7 +96,7 @@ export const projects = pgTable("projects", {
 ```json
 {
   "scripts": {
-    "auth:generate": "npx auth@latest generate --output src/db/schema/auth.ts",
+    "auth:generate": "npx auth@latest generate --output db/schema/auth.ts",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate",
     "db:studio": "drizzle-kit studio"
@@ -108,7 +108,7 @@ Workflow after any auth config or plugin change: `auth:generate`, then `db:gener
 
 ## 6. Data access layer
 
-All queries live in `src/server/queries/*.ts` (reads) and `src/server/actions/*.ts` (mutations), start with `import "server-only"`, and take the user id from the session, never from client input.
+All queries live in `server/queries/*.ts` (reads) and `server/actions/*.ts` (mutations), start with `import "server-only"`, and take the user id from the session, never from client input.
 
 ```ts
 import "server-only";

@@ -10,7 +10,7 @@ pnpm add better-auth @better-auth/drizzle-adapter
 
 Older Better Auth versions export the Drizzle adapter from `better-auth/adapters/drizzle` instead of the separate package. Use whichever the installed version documents.
 
-## 2. Provider registry: `src/lib/auth/providers.ts`
+## 2. Provider registry: `lib/auth/providers.ts`
 
 One list drives both the server config and the sign-in buttons, so a provider without credentials never shows a button.
 
@@ -43,7 +43,7 @@ export const socialProviders = Object.fromEntries(
 
 Providers that need extra fields (tenant, domain, issuer) get those added in the matching entry; see `oauth-providers.md`. Providers delivered through the Generic OAuth plugin are added to `plugins` instead.
 
-## 3. Server config: `src/lib/auth.ts`
+## 3. Server config: `lib/auth.ts`
 
 ```ts
 import { betterAuth } from "better-auth";
@@ -80,14 +80,14 @@ Rules:
 ## 4. Generate the schema
 
 ```bash
-pnpm auth:generate   # writes src/db/schema/auth.ts
+pnpm auth:generate   # writes db/schema/auth.ts
 pnpm db:generate
 pnpm db:migrate
 ```
 
 Re-run after adding any plugin or extra user field. Never hand-edit `auth.ts` in the schema folder.
 
-## 5. Route handler: `src/app/api/auth/[...all]/route.ts`
+## 5. Route handler: `app/api/auth/[...all]/route.ts`
 
 ```ts
 import { toNextJsHandler } from "better-auth/next-js";
@@ -96,7 +96,7 @@ import { auth } from "@/lib/auth";
 export const { GET, POST } = toNextJsHandler(auth);
 ```
 
-## 6. Client: `src/lib/auth-client.ts`
+## 6. Client: `lib/auth-client.ts`
 
 ```ts
 import { createAuthClient } from "better-auth/react";
@@ -110,7 +110,7 @@ export const { signIn, signUp, signOut, useSession } = authClient;
 
 ## 7. Route protection in layers
 
-1. **Proxy (optimistic redirect only).** `src/proxy.ts` on Next.js 16 (`src/middleware.ts` with a `middleware` export on Next.js 15 and earlier). It only checks that a session cookie exists. Never read the database here.
+1. **Proxy (optimistic redirect only).** `proxy.ts` on Next.js 16 (`middleware.ts` with a `middleware` export on Next.js 15 and earlier). It only checks that a session cookie exists. Never read the database here.
 
 ```ts
 import { NextResponse, type NextRequest } from "next/server";
@@ -128,7 +128,7 @@ export function proxy(request: NextRequest) {
 export const config = { matcher: ["/dashboard/:path*"] };
 ```
 
-2. **Server verification (authoritative).** `src/server/session.ts`:
+2. **Server verification (authoritative).** `server/session.ts`:
 
 ```ts
 import "server-only";
@@ -153,7 +153,7 @@ Call `requireSession()` in the dashboard layout, in every server action, and in 
 ## 8. Pages and components
 
 ```
-src/app/
+app/
   (auth)/
     layout.tsx              centered, minimal
     sign-in/page.tsx
@@ -165,7 +165,7 @@ src/app/
     dashboard/page.tsx      overview with real data
     dashboard/settings/page.tsx   profile, security, connected accounts
   api/auth/[...all]/route.ts
-src/components/
+components/
   auth/    sign-in-form.tsx, sign-up-form.tsx, social-buttons.tsx, user-menu.tsx
   dashboard/  app-sidebar.tsx, page-header.tsx, data-table.tsx
 ```

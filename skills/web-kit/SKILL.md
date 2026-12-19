@@ -26,7 +26,19 @@ This stack is fixed. Do not swap libraries unless the user explicitly asks.
 
 ## Workflow
 
-Follow these steps in order. Do not write project code before step 1 is answered.
+### 0. Initialize Next.js first
+
+Inspect the target directory. For a new project, run this command in the project root before intake, planning, or any other setup.
+
+```sh
+npx create-next-app@latest .
+```
+
+Choose custom settings with TypeScript, Tailwind CSS, App Router, and the `@/*` import alias mapped to `./*`. Select **No** when asked to place code in a `src/` directory. Keep `app/` and its sibling folders at the project root. Verify that initialization succeeded before continuing. If files conflict, preserve them and resolve the conflict before retrying.
+
+For an existing app, skip initialization and inspect `package.json`, the framework version, router, and existing auth and database code. Extend the app in place.
+
+Wait for step 1 before implementing features.
 
 ### 1. Intake: ask before building
 
@@ -36,7 +48,7 @@ Ask the questions below in one short message. If a tappable-choice tool is avail
 2. **How should people sign in?** Email and password, OAuth only, or both.
 3. **If OAuth: which providers?** Offer the shortlist (Google, GitHub, Apple, Microsoft, Discord) and "something else". If they pick "something else", show the full Better Auth catalog from `references/oauth-providers.md` and let them choose.
 
-Only if it is not already clear, also ask: new project or existing project, and whether they want email verification and password reset (which needs an email service such as Resend).
+If unclear, ask whether they want email verification and password reset, which require an email service such as Resend.
 
 After the answers, restate the choices in one line, then continue. If the user cannot answer (non-interactive run), state the assumptions you are making at the very top of your reply: Neon, email and password plus Google and GitHub.
 
@@ -44,33 +56,32 @@ After the answers, restate the choices in one line, then continue. If the user c
 
 Write a short plan before coding: chosen database and OAuth providers, route map, schema (auth tables plus one example app table), and the environment variables that will be needed. Keep it to a few lines.
 
-### 3. Scaffold the project
+### 3. Set up shadcn/ui
 
-- New project: create the Next.js app (TypeScript, Tailwind, App Router, `src/` directory, `@/*` alias), then `npx shadcn@latest init` with the Neutral base color.
-- Existing project: inspect `package.json`, framework version, router type, and existing auth or database code first. Extend what exists; do not overwrite it.
+- Reuse the existing shadcn configuration if present. Otherwise, run `npx shadcn@latest init` with the Neutral base color.
 - Add shadcn components with the CLI (the command list is in `references/better-auth.md`).
 
 Target structure:
 
 ```
-  app/
-    (auth)/ ...               sign-in, sign-up (and reset pages if email is enabled)
-    (dashboard)/ ...          protected layout, overview, settings
-    api/auth/[...all]/route.ts
-  components/
-    ui/                       shadcn primitives
-    auth/                     forms, social buttons, user menu
-    dashboard/                sidebar, headers, tables
-  db/                         Drizzle client and schema
-  lib/
-    auth.ts                   Better Auth server config
-    auth-client.ts            Better Auth React client
-    auth/providers.ts         provider registry
-  server/
-    session.ts                getSession, requireSession
-    queries/ actions/         data access layer
-  stores/                     Zustand stores and providers
-  proxy.ts                    (middleware.ts on Next.js 15 and earlier)
+app/
+  (auth)/ ...               sign-in, sign-up (and reset pages if email is enabled)
+  (dashboard)/ ...          protected layout, overview, settings
+  api/auth/[...all]/route.ts
+components/
+  ui/                       shadcn primitives
+  auth/                     forms, social buttons, user menu
+  dashboard/                sidebar, headers, tables
+db/                         Drizzle client and schema
+lib/
+  auth.ts                   Better Auth server config
+  auth-client.ts            Better Auth React client
+  auth/providers.ts         provider registry
+server/
+  session.ts                getSession, requireSession
+  queries/ actions/         data access layer
+stores/                     Zustand stores and providers
+proxy.ts                    (middleware.ts on Next.js 15 and earlier)
 drizzle.config.ts
 .env.example
 ```
@@ -83,7 +94,7 @@ Read `references/database.md` and set up Drizzle for the database the user chose
 
 Read `references/better-auth.md` and set up Better Auth with the Drizzle adapter, the route handler, the client, layered route protection, and the auth pages.
 
-If the user chose OAuth, read `references/oauth-providers.md` and, for each chosen provider, follow the per-provider checklist: read its Better Auth docs page, register its callback URL, add its env variables, and register it in `src/lib/auth/providers.ts`.
+If the user chose OAuth, read `references/oauth-providers.md` and, for each chosen provider, follow the per-provider checklist: read its Better Auth docs page, register its callback URL, add its env variables, and register it in `lib/auth/providers.ts`.
 
 Generate the auth schema with the Better Auth CLI, then generate and run the Drizzle migration. Do not hand-write auth tables.
 
@@ -108,7 +119,7 @@ Create `.env.example` from `references/env.example`:
 - Every variable the code reads must appear in `.env.example`, with a comment on where to get it.
 - Use placeholders only. Never put a real secret in `.env.example`.
 - Confirm `.env*` is in `.gitignore` while `.env.example` is committed.
-- In `src/env.ts`, check required variables at startup with plain TypeScript. Reject missing or blank values and report only the variable names.
+- In `env.ts`, check required variables at startup with plain TypeScript. Reject missing or blank values and report only the variable names.
 
 ### 9. Verify
 

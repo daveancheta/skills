@@ -83,7 +83,7 @@ For every chosen provider:
    No trailing slash. It must match character for character.
 4. **Use separate OAuth apps for development and production.**
 5. **Add credentials to `.env`** as `<PROVIDER>_CLIENT_ID` and `<PROVIDER>_CLIENT_SECRET`, and add placeholder lines to `.env.example`.
-6. **Register the provider** in `src/lib/auth/providers.ts` (see `better-auth.md`). The sign-in buttons read from this same list, so a provider without keys never shows a button.
+6. **Register the provider** in `lib/auth/providers.ts` (see `better-auth.md`). The sign-in buttons read from this same list, so a provider without keys never shows a button.
 7. **Request minimal scopes.** Email and profile are usually enough.
 
 ## 6. Account linking and email trust

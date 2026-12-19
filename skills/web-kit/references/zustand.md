@@ -19,7 +19,7 @@ A module-level `create()` store is a singleton. On the server, a singleton is sh
 pnpm add zustand
 ```
 
-## Store: `src/stores/ui-store.ts`
+## Store: `stores/ui-store.ts`
 
 ```ts
 import { createStore } from "zustand/vanilla";
@@ -51,7 +51,7 @@ export const createUIStore = (initial: UIState = defaultUIState) =>
   }));
 ```
 
-## Provider and hook: `src/stores/ui-store-provider.tsx`
+## Provider and hook: `stores/ui-store-provider.tsx`
 
 ```tsx
 "use client";
