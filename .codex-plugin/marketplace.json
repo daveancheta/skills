@@ -19,12 +19,12 @@
       ]
     },
     {
-      "name": "fullstack-kit",
+      "name": "web-kit",
       "description": "Ready-to-use skills for full stack development: frontend, backend, databases, APIs, and deployment workflows",
       "source": "./",
       "strict": false,
       "skills": [
-        "./skills/fullstack-kit"
+        "./skills/web-kit"
       ]
     },
     {

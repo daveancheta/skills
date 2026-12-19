@@ -5,7 +5,7 @@ Two skills for coding agents that build React interfaces and Next.js application
 | Choose | When you want to |
 | --- | --- |
 | [frontend-kit](skills/frontend-kit/SKILL.md) | Design, build, or review a black-and-white interface with React, Tailwind CSS, and shadcn/ui. |
-| [fullstack-kit](skills/fullstack-kit/SKILL.md) | Set up a Next.js app with authentication, PostgreSQL, and a protected dashboard. |
+| [web-kit](skills/fullstack-kit/SKILL.md) | Set up a Next.js app with authentication, PostgreSQL, and a protected dashboard. |
 
 ## Install with npx
 
@@ -20,7 +20,7 @@ npx skills add daveancheta/skills --skill "*"
 **Install a single kit**
 
 ```sh
-npx skills add daveancheta/skills --skill fullstack-kit # or frontend-kit
+npx skills add daveancheta/skills --skill frontend-kit
 ```
 
 To install the frontend kit instead, replace `fullstack-kit` with `frontend-kit`.
