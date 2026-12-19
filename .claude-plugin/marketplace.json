@@ -9,22 +9,31 @@
     "version": "1.0.0"
   },
   "plugins": [
-    {
-      "name": "dva-fullstack-kit",
+     {
+      "name": "frontend-kit",
       "description": "Ready-to-use skills for full stack development: frontend, backend, databases, APIs, and deployment workflows",
       "source": "./",
       "strict": false,
       "skills": [
-        "./skills/dva-fullstack"
+        "./skills/frontend-kit"
       ]
     },
     {
-      "name": "dva-agentic-kit",
+      "name": "fullstack-kit",
+      "description": "Ready-to-use skills for full stack development: frontend, backend, databases, APIs, and deployment workflows",
+      "source": "./",
+      "strict": false,
+      "skills": [
+        "./skills/fullstack-kit"
+      ]
+    },
+    {
+      "name": "agentic-kit",
       "description": "Ready-to-use skills for building agentic AI: tool use, multi-step agents, prompts, evals, and orchestration",
       "source": "./",
       "strict": false,
       "skills": [
-        "./skills/dva-agentic-ai"
+        "./skills/agentic-kit"
       ]
     }
   ]
