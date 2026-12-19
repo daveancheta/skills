@@ -7,7 +7,31 @@ Two skills for coding agents that build React interfaces and Next.js application
 | [frontend-kit](skills/frontend-kit/SKILL.md) | Design, build, or review a black-and-white interface with React, Tailwind CSS, and shadcn/ui. |
 | [fullstack-kit](skills/fullstack-kit/SKILL.md) | Set up a Next.js app with authentication, PostgreSQL, and a protected dashboard. |
 
-## Get started
+## Install with npx
+
+Run one of these [Skills CLI](https://github.com/vercel-labs/skills) commands from your project directory. Follow the prompts to choose your coding agent.
+
+**Install all available skills**
+
+```sh
+npx skills add daveancheta/skills --skill "*"
+```
+
+**Install only fullstack-kit**
+
+```sh
+npx skills add daveancheta/skills --skill fullstack-kit
+```
+
+**Install only frontend-kit**
+
+```sh
+npx skills add daveancheta/skills --skill frontend-kit
+```
+
+Once installed, paste one of the example prompts below into your agent chat.
+
+## Download the whole repository
 
 Open the project you want to work on in your coding agent. If the agent can read local files, you can use either skill directly from a checkout.
 
