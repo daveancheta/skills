@@ -186,7 +186,7 @@ Client form behavior:
 - `authClient.signIn.social({ provider, callbackURL: "/dashboard" })` for each OAuth button.
 - `authClient.signUp.email({ name, email, password, callbackURL: "/dashboard" })` for sign-up.
 - `authClient.signOut()` then `router.push("/sign-in")` in the user menu.
-- Forms use react-hook-form + zod + shadcn `Form`. Show field errors under inputs and a form-level error with `Alert`. Disable the submit button and show a `Spinner` while pending. Confirm outcomes with a Sonner toast that uses the same verb as the button.
+- Use a native `<form>` with shadcn `Input` and `Label`. Manage errors and pending status in a form-scoped Zustand store. Keep credentials out of the store. Show field errors under inputs and a form-level error with `Alert`. Disable the submit button and show a `Spinner` while pending. Confirm outcomes with a Sonner toast that uses the same verb as the button.
 - Hide the password fields when email and password is disabled.
 
 Settings page sections (shadcn `Tabs` or stacked `Card`s):
@@ -200,7 +200,7 @@ Method names above come from the Better Auth client; confirm exact names and opt
 ## 9. shadcn components to add
 
 ```bash
-npx shadcn@latest add button input label form card alert alert-dialog sonner spinner \
+npx shadcn@latest add button input label card alert alert-dialog sonner spinner \
   separator avatar dropdown-menu sidebar breadcrumb tabs table skeleton dialog tooltip checkbox
 ```
 

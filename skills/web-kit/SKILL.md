@@ -20,7 +20,8 @@ This stack is fixed. Do not swap libraries unless the user explicitly asks.
 | Database | PostgreSQL on **Neon or Supabase (the user chooses)** |
 | ORM and migrations | Drizzle ORM and drizzle-kit |
 | Client state | Zustand |
-| Forms and validation | react-hook-form and zod with shadcn `Form` |
+| Forms | Native HTML forms with shadcn inputs and labels. Use Zustand as the only form state library, even when applying another skill's visual guidance. |
+| Validation | Use HTML constraints for immediate feedback and plain TypeScript runtime checks on the server. Do not add a schema validation library. |
 | Package manager | Detect from the lockfile; default to pnpm |
 
 ## Workflow
@@ -52,7 +53,6 @@ Write a short plan before coding: chosen database and OAuth providers, route map
 Target structure:
 
 ```
-src/
   app/
     (auth)/ ...               sign-in, sign-up (and reset pages if email is enabled)
     (dashboard)/ ...          protected layout, overview, settings
@@ -108,7 +108,7 @@ Create `.env.example` from `references/env.example`:
 - Every variable the code reads must appear in `.env.example`, with a comment on where to get it.
 - Use placeholders only. Never put a real secret in `.env.example`.
 - Confirm `.env*` is in `.gitignore` while `.env.example` is committed.
-- Validate required variables at startup with a small zod schema in `src/env.ts` so a missing value fails fast with a clear message.
+- In `src/env.ts`, check required variables at startup with plain TypeScript. Reject missing or blank values and report only the variable names.
 
 ### 9. Verify
 
@@ -134,7 +134,7 @@ End with a short README section or message containing:
 ## Engineering rules
 
 - **Layered auth.** The proxy is only an optimistic redirect. Authority comes from `requireSession()` in layouts, server actions, and route handlers. Every query on user-owned data filters by the session's user id. Never accept a user id from the client.
-- **Validate at every boundary.** zod schemas for all server action inputs and route handler bodies.
+- **Validate at every boundary.** Treat server action inputs and route handler bodies as untrusted. Check types, required fields, formats, and allowed ranges before using values. Return field errors for invalid input.
 - **Secrets stay on the server.** Only `NEXT_PUBLIC_APP_URL` is public. Never log secrets or full session objects.
 - **Server first.** Server components by default; `"use client"` only for interactivity.
 - **One source of truth.** Provider list, env schema, and routes are defined once and reused.

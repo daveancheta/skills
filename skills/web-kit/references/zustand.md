@@ -6,7 +6,7 @@
 |---|---|
 | Client UI state shared across components: command palette, dialogs, multi-step wizard progress, table filters, view preferences, optimistic UI | Server data: fetch in server components and pass down |
 | Draft state that must survive navigation | Auth session: use `getSession()` on the server and `authClient.useSession()` on the client |
-| | Form field state: react-hook-form |
+| Form values, field errors, and pending status in a store scoped to each form | Keep passwords and verification codes in native inputs and read them from `FormData` on submit |
 | | shadcn Sidebar open state: use its own `SidebarProvider`; do not duplicate it |
 
 If state can be derived from props, the URL, or the server, do not store it.
