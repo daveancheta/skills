@@ -87,11 +87,11 @@ drizzle.config.ts
 
 ### 4. Database
 
-Read `references/database.md` and set up Drizzle for the database the user chose: client, `drizzle.config.ts`, schema folder, and scripts. Use the pooled connection at runtime and the direct connection for migrations.
+Follow [the Drizzle example](references/database.md) for the client, migration scripts, generated `db/schema.ts` and application tables in `db/app.ts`. Use the pooled connection at runtime and the direct connection for migrations.
 
 ### 5. Authentication
 
-Read `references/better-auth.md` and set up Better Auth with the Drizzle adapter, the route handler, the client, layered route protection, and the auth pages.
+Follow [the Better Auth examples](references/better-auth.md) for the Drizzle adapter, route handler, client, route protection and auth pages. Adapt [the Zustand store and form](references/zustand.md#authentication-store-in-storesuse-auth-storets) to the selected sign-in methods. The examples cover Google, Facebook, and email and password.
 
 If the user chose OAuth, read `references/oauth-providers.md` and, for each chosen provider, follow the per-provider checklist: read its Better Auth docs page, register its callback URL, add its env variables, and register it in `lib/auth/providers.ts`.
 

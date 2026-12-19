@@ -1,217 +1,102 @@
-# Better Auth integration (Next.js App Router)
+# OAuth providers (Better Auth)
 
-Verify imports and method names against the installed version before relying on this file: check `node_modules/better-auth/package.json` `exports` and the docs at https://better-auth.com/docs. Better Auth changes quickly; where this file and the docs disagree, the docs win.
+Use this file when the user wants OAuth sign-in. First ask which providers they want, then wire only those.
 
-## 1. Install
+## 1. How to ask
 
-```bash
-pnpm add better-auth @better-auth/drizzle-adapter
-```
+Ask once, as a multi-select. Show the shortlist, and offer "something else" that opens the full catalog below.
 
-Older Better Auth versions export the Drizzle adapter from `better-auth/adapters/drizzle` instead of the separate package. Use whichever the installed version documents.
+> Which OAuth providers do you want? Pick any.
+> Google · GitHub · Apple · Microsoft · Discord · Something else (I'll list everything Better Auth supports)
 
-## 2. Provider registry: `lib/auth/providers.ts`
+If the user picks "something else", show the catalog sections below in a compact form and let them choose. If they name a provider that is not listed, use the Generic OAuth route (section 4).
 
-One list drives both the server config and the sign-in buttons, so a provider without credentials never shows a button.
+Never enable a provider the user did not choose. Never invent credentials.
+
+## 2. Built-in social providers
+
+Better Auth ships these as built-in social providers (list taken from its docs at v1.7.x; verify against the docs for the installed version). Each has a docs page at `https://better-auth.com/docs/authentication/<slug>`.
+
+| Group | Providers (slug) |
+|---|---|
+| Most common | `google`, `github`, `apple`, `microsoft`, `discord`, `facebook`, `twitter` (X), `linkedin` |
+| Developer platforms | `gitlab`, `vercel`, `railway`, `huggingface`, `linear`, `figma`, `notion`, `atlassian`, `cloudflare`, `dropbox`, `salesforce`, `slack`, `zoom`, `cognito` |
+| Media and gaming | `spotify`, `twitch`, `reddit`, `tiktok`, `roblox`, `kick` |
+| Payments | `paypal`, `polar`, `paybin` |
+| Regional | `kakao`, `naver`, `line`, `vk`, `wechat` |
+
+## 3. Provider helpers (Generic OAuth plugin)
+
+These use the `genericOAuth` plugin from `better-auth/plugins` with a helper. Good for enterprise identity providers:
+
+`auth0`, `gumroad`, `hubspot`, `keycloak`, `line`, `microsoftEntraId`, `okta`, `patreon`, `slack`, `yandex`
+
+Notes from the docs:
+- Auth0 needs `domain`; Keycloak and Okta need `issuer`.
+- Microsoft Entra ID helper needs a concrete tenant GUID. For multi-tenant authorities (`common`, `organizations`, `consumers`) use the built-in Microsoft social provider instead.
 
 ```ts
-import type { SocialProviders } from "better-auth";
+import { genericOAuth, okta } from "better-auth/plugins";
 
-type ProviderDef = { id: string; label: string; prefix: string };
-
-// Only the providers the user chose. Prefix maps to <PREFIX>_CLIENT_ID / <PREFIX>_CLIENT_SECRET.
-const PROVIDERS: ProviderDef[] = [
-  { id: "google", label: "Google", prefix: "GOOGLE" },
-  { id: "github", label: "GitHub", prefix: "GITHUB" },
-];
-
-function credentialsFor({ prefix }: ProviderDef) {
-  const clientId = process.env[`${prefix}_CLIENT_ID`];
-  const clientSecret = process.env[`${prefix}_CLIENT_SECRET`];
-  return clientId && clientSecret ? { clientId, clientSecret } : null;
-}
-
-export const enabledProviders = PROVIDERS.filter((p) => credentialsFor(p)).map(({ id, label }) => ({ id, label }));
-
-export const socialProviders = Object.fromEntries(
-  PROVIDERS.flatMap((p) => {
-    const creds = credentialsFor(p);
-    return creds ? [[p.id, creds] as const] : [];
+plugins: [
+  genericOAuth({
+    config: [
+      okta({
+        clientId: process.env.OKTA_CLIENT_ID!,
+        clientSecret: process.env.OKTA_CLIENT_SECRET!,
+        issuer: process.env.OKTA_ISSUER!,
+      }),
+    ],
   }),
-) as SocialProviders;
+  nextCookies(), // keep last
+],
 ```
 
-Providers that need extra fields (tenant, domain, issuer) get those added in the matching entry; see `oauth-providers.md`. Providers delivered through the Generic OAuth plugin are added to `plugins` instead.
+## 4. Any other OAuth 2.0 / OIDC provider
 
-## 3. Server config: `lib/auth.ts`
+Configure it manually with `genericOAuth`. Use `discoveryUrl` for OIDC, or `authorizationUrl` + `tokenUrl` (+ `scopes`) otherwise:
 
 ```ts
-import { betterAuth } from "better-auth";
-import { drizzleAdapter } from "@better-auth/drizzle-adapter";
-import { nextCookies } from "better-auth/next-js";
-import { db } from "@/db";
-import * as schema from "@/db/schema";
-import { socialProviders } from "@/lib/auth/providers";
-
-export const auth = betterAuth({
-  baseURL: process.env.BETTER_AUTH_URL,
-  secret: process.env.BETTER_AUTH_SECRET,
-  database: drizzleAdapter(db, { provider: "pg", schema }),
-  emailAndPassword: {
-    enabled: true, // set false if the user chose OAuth only
-    minPasswordLength: 8,
-  },
-  socialProviders,
-  plugins: [
-    // other plugins here
-    nextCookies(), // must be the last plugin
+genericOAuth({
+  config: [
+    {
+      providerId: "example",
+      clientId: process.env.EXAMPLE_CLIENT_ID!,
+      clientSecret: process.env.EXAMPLE_CLIENT_SECRET!,
+      discoveryUrl: "https://auth.example.com/.well-known/openid-configuration",
+    },
   ],
-});
-
-export type Session = typeof auth.$Infer.Session;
+})
 ```
 
-Rules:
-- Do not import `server-only` in this file. The Better Auth CLI loads it directly and would fail.
-- If the CLI cannot resolve the `@/` alias or cannot see environment variables, use relative imports in this file and make the variables visible (for example run the CLI through `dotenv -e .env.local --`).
-- Keep Better Auth's built-in rate limiting enabled in production and review its settings.
-- Email verification and password reset need an email sender (`emailVerification.sendVerificationEmail`, `emailAndPassword.sendResetPassword`). Ask the user whether they want these, and which email service. If they decline, leave them off and say so.
+Sign in from the client with `authClient.signIn.social({ provider: "example", callbackURL: "/dashboard" })`.
 
-## 4. Generate the schema
+## 5. Per-provider setup checklist
 
-```bash
-pnpm auth:generate   # writes db/schema/auth.ts
-pnpm db:generate
-pnpm db:migrate
-```
+For every chosen provider:
 
-Re-run after adding any plugin or extra user field. Never hand-edit `auth.ts` in the schema folder.
+1. **Read its docs page** (`https://better-auth.com/docs/authentication/<slug>`). Some providers need extra fields or special secrets (for example Microsoft needs a tenant, Cognito needs a domain, region and user pool, Apple needs a generated client secret). Do not guess these; follow the page.
+2. **Create an OAuth app** in the provider's developer console (Google: Google Cloud Console, APIs & Services, Credentials, OAuth client ID, Web application. GitHub: Settings, Developer settings, OAuth Apps, New OAuth App).
+3. **Register the redirect (callback) URL** exactly:
+   - Local: `http://localhost:3000/api/auth/callback/<provider-id>`
+   - Production: `https://<your-domain>/api/auth/callback/<provider-id>`
+   No trailing slash. It must match character for character.
+4. **Use separate OAuth apps for development and production.**
+5. **Add credentials to `.env`** as `<PROVIDER>_CLIENT_ID` and `<PROVIDER>_CLIENT_SECRET`, and add placeholder lines to `.env.example`.
+6. **Register the provider** in `lib/auth/providers.ts` (see `better-auth.md`). The sign-in buttons read from this same list, so a provider without keys never shows a button.
+7. **Request minimal scopes.** Email and profile are usually enough.
 
-## 5. Route handler: `app/api/auth/[...all]/route.ts`
+## 6. Account linking and email trust
 
-```ts
-import { toNextJsHandler } from "better-auth/next-js";
-import { auth } from "@/lib/auth";
+- Review `account.accountLinking` in the auth config. Only auto-link accounts by email when the provider verifies email addresses.
+- Offer "Connected accounts" in settings using `authClient.listAccounts()` and `authClient.linkSocial({ provider })`. Check the docs for the installed version before relying on exact method names.
 
-export const { GET, POST } = toNextJsHandler(auth);
-```
+## 7. Common failures
 
-## 6. Client: `lib/auth-client.ts`
-
-```ts
-import { createAuthClient } from "better-auth/react";
-
-export const authClient = createAuthClient({
-  baseURL: process.env.NEXT_PUBLIC_APP_URL,
-});
-
-export const { signIn, signUp, signOut, useSession } = authClient;
-```
-
-## 7. Route protection in layers
-
-1. **Proxy (optimistic redirect only).** `proxy.ts` on Next.js 16 (`middleware.ts` with a `middleware` export on Next.js 15 and earlier). It only checks that a session cookie exists. Never read the database here.
-
-```ts
-import { NextResponse, type NextRequest } from "next/server";
-import { getSessionCookie } from "better-auth/cookies";
-
-export function proxy(request: NextRequest) {
-  if (!getSessionCookie(request)) {
-    const url = new URL("/sign-in", request.url);
-    url.searchParams.set("next", request.nextUrl.pathname);
-    return NextResponse.redirect(url);
-  }
-  return NextResponse.next();
-}
-
-export const config = { matcher: ["/dashboard/:path*"] };
-```
-
-2. **Server verification (authoritative).** `server/session.ts`:
-
-```ts
-import "server-only";
-import { cache } from "react";
-import { headers } from "next/headers";
-import { redirect } from "next/navigation";
-import { auth } from "@/lib/auth";
-
-export const getSession = cache(async () => auth.api.getSession({ headers: await headers() }));
-
-export async function requireSession() {
-  const session = await getSession();
-  if (!session) redirect("/sign-in");
-  return session;
-}
-```
-
-Call `requireSession()` in the dashboard layout, in every server action, and in every route handler that touches user data. The proxy alone is not security.
-
-3. **Redirect safety.** Validate the `next` parameter: only allow paths that start with a single `/`.
-
-## 8. Pages and components
-
-```
-app/
-  (auth)/
-    layout.tsx              centered, minimal
-    sign-in/page.tsx
-    sign-up/page.tsx
-    forgot-password/page.tsx   only if email is configured
-    reset-password/page.tsx    only if email is configured
-  (dashboard)/
-    layout.tsx              requireSession + shadcn SidebarProvider + AppSidebar
-    dashboard/page.tsx      overview with real data
-    dashboard/settings/page.tsx   profile, security, connected accounts
-  api/auth/[...all]/route.ts
-components/
-  auth/    sign-in-form.tsx, sign-up-form.tsx, social-buttons.tsx, user-menu.tsx
-  dashboard/  app-sidebar.tsx, page-header.tsx, data-table.tsx
-```
-
-Sign-in page (server component) reads `enabledProviders` and passes it down:
-
-```tsx
-import { enabledProviders } from "@/lib/auth/providers";
-import { SignInForm } from "@/components/auth/sign-in-form";
-
-export default function SignInPage() {
-  return <SignInForm providers={enabledProviders} />;
-}
-```
-
-Client form behavior:
-- `authClient.signIn.email({ email, password, callbackURL: "/dashboard" })` for credentials.
-- `authClient.signIn.social({ provider, callbackURL: "/dashboard" })` for each OAuth button.
-- `authClient.signUp.email({ name, email, password, callbackURL: "/dashboard" })` for sign-up.
-- `authClient.signOut()` then `router.push("/sign-in")` in the user menu.
-- Use a native `<form>` with shadcn `Input` and `Label`. Manage errors and pending status in a form-scoped Zustand store. Keep credentials out of the store. Show field errors under inputs and a form-level error with `Alert`. Disable the submit button and show a `Spinner` while pending. Confirm outcomes with a Sonner toast that uses the same verb as the button.
-- Hide the password fields when email and password is disabled.
-
-Settings page sections (shadcn `Tabs` or stacked `Card`s):
-- **Profile:** name and avatar via `authClient.updateUser`.
-- **Security:** change password (`authClient.changePassword`), list and revoke sessions (`authClient.listSessions`, `authClient.revokeSession`).
-- **Connected accounts:** `authClient.listAccounts`, `authClient.linkSocial`, with unlinking where supported.
-- **Danger zone:** delete account behind an `AlertDialog`, only if the user wants that feature.
-
-Method names above come from the Better Auth client; confirm exact names and options in the docs for the installed version.
-
-## 9. shadcn components to add
-
-```bash
-npx shadcn@latest add button input label card alert alert-dialog sonner spinner \
-  separator avatar dropdown-menu sidebar breadcrumb tabs table skeleton dialog tooltip checkbox
-```
-
-Follow `dva-frontend` for the visual system (black and white) when it is installed. If it is not, use shadcn's Neutral base color and keep the interface monochrome and minimal.
-
-## 10. Security checklist
-
-- `BETTER_AUTH_SECRET` is random, at least 32 characters, and different per environment.
-- Secrets live only in server code and `.env.local`. Only `NEXT_PUBLIC_APP_URL` is public.
-- `BETTER_AUTH_URL` equals the real origin; add extra origins to `trustedOrigins` only when needed.
-- Cookies are secure in production (HTTPS only).
-- Every server action and route handler re-checks the session and scopes queries by user id.
-- Errors shown to users never reveal whether an email exists.
-- No auth secrets, tokens, or full session objects in logs.
+| Symptom | Likely cause |
+|---|---|
+| `redirect_uri_mismatch` | Callback URL in provider console differs from `BETTER_AUTH_URL` plus `/api/auth/callback/<id>` (scheme, host, port, trailing slash) |
+| Button shows but sign-in fails | Provider listed in UI without credentials in env |
+| Works locally, fails in production | Production still uses the dev OAuth app, or HTTP callback URL |
+| Login loops back to sign-in | `BETTER_AUTH_URL` or trusted origins do not match the real origin |
+| User cannot sign in with the second provider | Same email, linking not allowed; review `accountLinking` |
