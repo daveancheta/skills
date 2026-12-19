@@ -23,7 +23,7 @@ This stack is fixed. Do not swap libraries unless the user explicitly asks.
 | Client state | Zustand |
 | Forms | Native HTML forms with shadcn inputs and labels. Use Zustand as the only form state library, even when applying another skill's visual guidance. |
 | Validation | Use HTML constraints for immediate feedback and plain TypeScript runtime checks on the server. Do not add a schema validation library. |
-| Package manager | Detect from the lockfile; default to pnpm |
+| Package manager | Use npm, npx, and `package-lock.json` throughout. |
 
 ## Workflow
 
@@ -32,7 +32,7 @@ This stack is fixed. Do not swap libraries unless the user explicitly asks.
 Inspect the target directory. For a new project, run this command in the project root before intake, planning, or any other setup.
 
 ```sh
-npx create-next-app@latest .
+npx create-next-app@latest . --use-npm
 ```
 
 Choose custom settings with TypeScript, Tailwind CSS, App Router, and the `@/*` import alias mapped to `./*`. Select **No** when asked to place code in a `src/` directory. Keep `app/` and its sibling folders at the project root. Verify that initialization succeeded before continuing. If files conflict, preserve them and resolve the conflict before retrying.

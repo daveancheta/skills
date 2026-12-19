@@ -5,11 +5,11 @@ Both options are plain Postgres. One Drizzle setup works for both; only the conn
 ## 1. Install
 
 ```bash
-pnpm add drizzle-orm postgres
-pnpm add -D drizzle-kit dotenv
+npm install drizzle-orm postgres
+npm install -D drizzle-kit dotenv
 ```
 
-Use the project's package manager (detect from the lockfile).
+Commit `package-lock.json` with the dependency changes.
 
 ## 2. Client: `db/index.ts`
 
@@ -208,7 +208,7 @@ export async function deleteProject(owner: string, id: string) {
 
 ### Supabase with Supabase JS
 
-Install `@supabase/supabase-js` for Supabase projects only. Add `SUPABASE_URL` and `SUPABASE_SECRET_KEY` to the generated app's environment template and startup checks. Get the project URL and server secret from the Supabase dashboard. Follow the [Data API permissions](#8-supabase-notes) below before exposing the table.
+For Supabase projects only, run `npm install @supabase/supabase-js`. Add `SUPABASE_URL` and `SUPABASE_SECRET_KEY` to the generated app's environment template and startup checks. Get the project URL and server secret from the Supabase dashboard. Follow the [Data API permissions](#8-supabase-notes) below before exposing the table.
 
 ```ts
 import "server-only";
@@ -402,7 +402,7 @@ revoke all on public."user", public.session, public.account, public.verification
 
 ## 9. Verification
 
-- `pnpm db:generate` produces SQL with the auth tables and app tables.
-- `pnpm db:migrate` succeeds against `DATABASE_URL_DIRECT`.
+- `npm run db:generate` produces SQL with the auth tables and app tables.
+- `npm run db:migrate` succeeds against `DATABASE_URL_DIRECT`.
 - Test create, list, rename and delete on the selected backend. Verify 401 without a session, 400 for blank names and 404 when another user attempts a rename or deletion. Confirm the original row remains unchanged.
 - No connection string appears in client bundles or logs.

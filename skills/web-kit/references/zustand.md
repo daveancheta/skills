@@ -16,7 +16,7 @@ If state can be derived from props, the URL, or the server, do not store it.
 A module-level `create()` store is a singleton. On the server, a singleton is shared between requests and users. In the App Router, create one store per provider instance instead.
 
 ```bash
-pnpm add zustand
+npm install zustand
 ```
 
 ## Store: `stores/ui-store.ts`

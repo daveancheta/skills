@@ -5,7 +5,7 @@ Verify imports and method names against the installed version before relying on 
 ## 1. Install
 
 ```bash
-pnpm add better-auth @better-auth/drizzle-adapter
+npm install better-auth @better-auth/drizzle-adapter
 ```
 
 Older Better Auth versions export the Drizzle adapter from `better-auth/adapters/drizzle` instead of the separate package. Use whichever the installed version documents.
@@ -81,9 +81,9 @@ Rules:
 ## 4. Generate the schema
 
 ```bash
-pnpm auth:generate   # writes db/schema.ts
-pnpm db:generate
-pnpm db:migrate
+npm run auth:generate   # writes db/schema.ts
+npm run db:generate
+npm run db:migrate
 ```
 
 Re-run after adding any plugin or extra user field. Regenerate `db/schema.ts` instead of editing it manually. See [the schema example](database.md#4-schema-layout).
