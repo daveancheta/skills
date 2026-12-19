@@ -37,8 +37,37 @@ npx shadcn@latest add button card input label
 - `init` writes `components.json`, adds CSS variables to the global stylesheet, and creates `lib/utils.ts`.
 - `components.json` should use `"baseColor": "neutral"` and `"cssVariables": true`. CSS variables are the recommended way to theme, and the black-and-white system depends on them.
 - Replace the generated `:root` and `.dark` blocks with `references/monochrome-theme.css` (see Monochrome system below).
-- Icons: `lucide-react` (shadcn's default `iconLibrary`). Use one icon set, one stroke width.
+- Use [Lucide](https://lucide.dev/guide/react) for interface icons and [Tech Stack Icons](https://www.tech-stack-icons.com/) for technology logos.
 - Add components one at a time as needed with `npx shadcn@latest add <name>`. Do not paste components from memory when the CLI can supply the current version.
+
+### Icons and technology logos
+
+Install only the missing packages the screen needs. For a screen using both libraries, run:
+
+```sh
+npm install lucide-react tech-stack-icons
+```
+
+- **Lucide** covers navigation, actions, and status. Import icons by name, inherit the text color, and keep stroke widths consistent.
+- **Tech Stack Icons** identifies specific tools, frameworks, and services. Check the icon ID in the catalog or TypeScript autocomplete. Use the [grayscale variant](https://www.npmjs.com/package/tech-stack-icons) and verify contrast in both themes. If a logo is unavailable or illegible, use the technology name alone.
+- Hide decorative icons from assistive technology when a visible label already names the item. Give icon-only controls an accessible name that describes the action.
+
+```tsx
+import { ExternalLink } from "lucide-react";
+import StackIcon from "tech-stack-icons";
+
+export function ReactDocsLink() {
+  return (
+    <a href="https://react.dev" className="inline-flex items-center gap-2 text-foreground">
+      <span aria-hidden="true" className="size-5">
+        <StackIcon name="react" variant="grayscale" />
+      </span>
+      React documentation
+      <ExternalLink aria-hidden="true" className="size-4" />
+    </a>
+  );
+}
+```
 
 **The `cn` helper.** All class composition goes through `cn` from `@/lib/utils`, which combines `clsx` and `tailwind-merge`:
 
@@ -104,7 +133,7 @@ Use true black and true white. Tinted near-blacks such as `#0B0B0B` or `#111` st
 - **State is never carried by color alone.** Hover: fill change (`bg-accent`). Selected: inversion, a check icon, or a heavier border. Focus: a 2px `ring` offset from the element in full-contrast black or white. Disabled: reduced opacity plus `cursor-not-allowed`. Error: an icon, explicit text, and a heavier border, plus `aria-invalid` and `aria-describedby`.
 - **Destructive actions** stay monochrome: the label says exactly what happens ("Delete project"), the action sits behind Alert Dialog, and the confirm button is solid black or white. If the client later permits a single functional color for errors, add it as one token and nothing else.
 - **Data visualization** uses the `--chart-*` grayscale ramp and must also differ by something other than lightness: direct labels, line dash patterns, marker shapes, or hatching. Prefer direct labeling over legends.
-- **Imagery** should be black-and-white, high-contrast, or abstract; if the user supplies color photography, apply `grayscale` and let them opt out. Never add stock-photo color to a monochrome system. Use real logos only as provided.
+- **Imagery** should be black-and-white, high-contrast, or abstract; if the user supplies color photography, apply `grayscale` and let them opt out. Never add stock-photo color to a monochrome system. Use supplied logos or matching technology logos from Tech Stack Icons.
 - **Dark mode** is a full inversion, not a dimmed light mode. Keep the same hierarchy, and verify borders and muted text are still legible on pure black.
 
 ## Typography
