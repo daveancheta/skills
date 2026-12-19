@@ -171,22 +171,211 @@ export const projects = pgTable("projects", {
 
 Workflow after any auth config or plugin change: `auth:generate`, then `db:generate`, then review the SQL, then `db:migrate`. Use `drizzle-kit push` only against throwaway development databases.
 
-## 6. Data access layer
+## 6. Dashboard project CRUD
 
-All queries live in `server/queries/*.ts` (reads) and `server/actions/*.ts` (mutations), start with `import "server-only"`, and take the user id from the session, never from client input.
+Use one implementation of `server/projects.ts` for the selected database. Only server code calls these functions. The API and page below take the owner ID from Better Auth. Both implementations return only project IDs and names.
+
+### Neon with Drizzle
 
 ```ts
 import "server-only";
 import { and, desc, eq } from "drizzle-orm";
 import { db } from "@/db";
-import { projects } from "@/db/schema";
+import { projects } from "@/db/app";
 
-export async function listProjects(userId: string) {
-  return db.select().from(projects).where(eq(projects.userId, userId)).orderBy(desc(projects.createdAt));
+const fields = { id: projects.id, name: projects.name };
+const owned = (owner: string, id: string) =>
+  and(eq(projects.userId, owner), eq(projects.id, id));
+
+export async function listProjects(owner: string) {
+  return db.select(fields).from(projects).where(eq(projects.userId, owner))
+    .orderBy(desc(projects.createdAt));
+}
+
+export async function createProject(owner: string, name: string) {
+  return (await db.insert(projects).values({ userId: owner, name }).returning(fields))[0];
+}
+
+export async function renameProject(owner: string, id: string, name: string) {
+  return (await db.update(projects).set({ name, updatedAt: new Date() })
+    .where(owned(owner, id)).returning(fields))[0];
+}
+
+export async function deleteProject(owner: string, id: string) {
+  return (await db.delete(projects).where(owned(owner, id)).returning(fields))[0];
 }
 ```
 
-Every query that touches user-owned rows filters by `userId`.
+### Supabase with Supabase JS
+
+Install `@supabase/supabase-js` for Supabase projects only. Add `SUPABASE_URL` and `SUPABASE_SECRET_KEY` to the generated app's environment template and startup checks. Get the project URL and server secret from the Supabase dashboard. Follow the [Data API permissions](#8-supabase-notes) below before exposing the table.
+
+```ts
+import "server-only";
+import { createClient } from "@supabase/supabase-js";
+
+const url = process.env.SUPABASE_URL;
+const secret = process.env.SUPABASE_SECRET_KEY;
+if (!url || !secret) throw new Error("Missing Supabase server configuration");
+const supabase = createClient(url, secret, {
+  auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+});
+const projects = () => supabase.from("projects");
+const fields = "id,name";
+
+export async function listProjects(owner: string) {
+  const { data } = await projects().select(fields).eq("user_id", owner)
+    .order("created_at", { ascending: false }).throwOnError();
+  return data ?? [];
+}
+
+export async function createProject(owner: string, name: string) {
+  const { data } = await projects().insert({ user_id: owner, name })
+    .select(fields).single().throwOnError();
+  return data;
+}
+
+export async function renameProject(owner: string, id: string, name: string) {
+  const { data } = await projects().update({ name, updated_at: new Date().toISOString() })
+    .eq("user_id", owner).eq("id", id).select(fields).maybeSingle().throwOnError();
+  return data;
+}
+
+export async function deleteProject(owner: string, id: string) {
+  const { data } = await projects().delete().eq("user_id", owner).eq("id", id)
+    .select(fields).maybeSingle().throwOnError();
+  return data;
+}
+```
+
+### Shared API in `app/api/projects/route.ts`
+
+Use GET to list projects, POST with `{ name }` to create, PATCH with `{ id, name }` to rename and DELETE with `{ id }` to remove. Mutations accept same-origin browser requests with JSON bodies.
+
+```ts
+import { getSession } from "@/server/session";
+import { listProjects, createProject, renameProject, deleteProject } from "@/server/projects";
+
+const fail = (error: string, status: number) => Response.json({ error }, { status });
+const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
+
+async function handle(request: Request) {
+  const session = await getSession();
+  if (!session) return fail("Sign in again.", 401);
+  const owner = session.user.id;
+  const method = request.method;
+  try {
+    if (method === "GET") {
+      return Response.json(await listProjects(owner), { headers: { "Cache-Control": "private, no-store" } });
+    }
+    if (request.headers.get("origin") !== process.env.NEXT_PUBLIC_APP_URL) {
+      return fail("Invalid origin.", 403);
+    }
+    if (request.headers.get("content-type")?.split(";")[0] !== "application/json") {
+      return fail("Expected JSON.", 415);
+    }
+    const body: unknown = await request.json().catch(() => null);
+    if (!body || typeof body !== "object" || Array.isArray(body)) return fail("Invalid data.", 400);
+    const id = "id" in body && typeof body.id === "string" ? body.id : "";
+    const name = "name" in body && typeof body.name === "string" ? body.name.trim() : "";
+    if (method !== "POST" && !uuid.test(id)) return fail("Invalid project ID.", 400);
+    if (method !== "DELETE" && (!name || name.length > 100)) {
+      return fail("Enter a project name of 1 to 100 characters.", 400);
+    }
+    const row = method === "POST" ? await createProject(owner, name)
+      : method === "PATCH" ? await renameProject(owner, id, name)
+      : await deleteProject(owner, id);
+    return row ? Response.json(row, { status: method === "POST" ? 201 : 200 })
+      : fail("Project not found.", 404);
+  } catch {
+    return fail("Could not access projects. Try again.", 500);
+  }
+}
+
+export { handle as GET, handle as POST, handle as PATCH, handle as DELETE };
+```
+
+Set `NEXT_PUBLIC_APP_URL` to the exact browser origin without a trailing slash.
+
+### Dashboard in `app/(dashboard)/dashboard/page.tsx`
+
+Read directly on the server and refresh after each successful mutation. Use the route's loading and error boundaries for the initial read.
+
+```tsx
+import { requireSession } from "@/server/session";
+import { listProjects } from "@/server/projects";
+import { ProjectList } from "@/components/dashboard/project-list";
+
+export default async function Dashboard() {
+  const session = await requireSession();
+  const rows = await listProjects(session.user.id);
+  return <main><h1>Projects ({rows.length})</h1><ProjectList rows={rows} /></main>;
+}
+```
+
+### Controls in `components/dashboard/project-list.tsx`
+
+```tsx
+"use client";
+
+import { useTransition, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+
+type Project = { id: string; name: string };
+
+export function ProjectList({ rows }: { rows: Project[] }) {
+  const router = useRouter();
+  const [pending, start] = useTransition();
+  const [error, setError] = useState("");
+
+  function save(method: "POST" | "PATCH" | "DELETE", form?: HTMLFormElement, id?: string) {
+    const name = form ? new FormData(form).get("name") : undefined;
+    setError("");
+    start(async () => {
+      try {
+        const response = await fetch("/api/projects", {
+          method, headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ id, name }),
+        });
+        if (!response.ok) {
+          setError((await response.json()).error || "Request failed.");
+          return;
+        }
+        if (method === "POST") form?.reset();
+        router.refresh();
+      } catch {
+        setError("Could not reach the server. Try again.");
+      }
+    });
+  }
+
+  return (
+    <fieldset disabled={pending} aria-busy={pending}>
+      <form onSubmit={e => { e.preventDefault(); save("POST", e.currentTarget); }}>
+        <label htmlFor="new-project">Project name</label>
+        <Input id="new-project" name="name" required maxLength={100} />
+        <Button type="submit">Add project</Button>
+      </form>
+      {error && <p role="alert">{error}</p>}
+      {!rows.length && <p>Add your first project above.</p>}
+      <ul>{rows.map(row => (
+        <li key={row.id}>
+          <form onSubmit={e => { e.preventDefault(); save("PATCH", e.currentTarget, row.id); }}>
+            <Input key={row.name} name="name" aria-label={"Rename " + row.name}
+              defaultValue={row.name} required maxLength={100} />
+            <Button type="submit">Save</Button>
+            <Button type="button" variant="outline" onClick={() => {
+              if (window.confirm("Delete " + row.name + "?")) save("DELETE", undefined, row.id);
+            }}>Delete</Button>
+          </form>
+        </li>
+      ))}</ul>
+    </fieldset>
+  );
+}
+```
 
 ## 7. Neon notes
 
@@ -197,15 +386,23 @@ Every query that touches user-owned rows filters by `userId`.
 
 ## 8. Supabase notes
 
-- Use Supabase as a Postgres database only. Authentication is Better Auth, not Supabase Auth.
+- Use Supabase JS for the application API. Keep Better Auth on its Drizzle adapter and use Drizzle Kit for migrations.
 - Runtime `DATABASE_URL`: the transaction pooler (port `6543`). The `prepare: false` option above is required.
 - Migrations `DATABASE_URL_DIRECT`: the direct connection (`db.<ref>.supabase.co:5432`), or the session pooler if the network is IPv4 only.
-- Drizzle connects with a database role, so Row Level Security does not protect queries made through it. Since tables in `public` can also be reached through Supabase's Data API, either turn the Data API off, or enable RLS on every table (Drizzle: `.enableRLS()`) so nothing is reachable with the anon key.
-- Never ship the `service_role` key to the browser. Do not add Supabase public keys unless the project actually uses Storage or Realtime.
+- Keep the [Data API](https://supabase.com/docs/guides/api/securing-your-api) enabled for projects. Apply the following permissions in the migration that creates these tables. Include any additional Better Auth plugin tables. Keep auth tables accessible only through the trusted database connection.
+- The [server secret](https://supabase.com/docs/guides/getting-started/api-keys) bypasses RLS. Never expose it to the browser. Always scope operations to the Better Auth session as shown above.
+
+```sql
+alter table public.projects enable row level security;
+revoke all on public.projects from anon, authenticated, public;
+grant select, insert, update, delete on public.projects to service_role;
+revoke all on public."user", public.session, public.account, public.verification
+  from anon, authenticated, public, service_role;
+```
 
 ## 9. Verification
 
 - `pnpm db:generate` produces SQL with the auth tables and app tables.
 - `pnpm db:migrate` succeeds against `DATABASE_URL_DIRECT`.
-- A small server-side read (for example listing projects) works through the pooled `DATABASE_URL`.
+- Test create, list, rename and delete on the selected backend. Verify 401 without a session, 400 for blank names and 404 when another user attempts a rename or deletion. Confirm the original row remains unchanged.
 - No connection string appears in client bundles or logs.

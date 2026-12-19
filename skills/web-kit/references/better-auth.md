@@ -145,7 +145,7 @@ export async function requireSession() {
 }
 ```
 
-Call `requireSession()` in the dashboard layout, in every server action, and in every route handler that touches user data. The proxy alone is not security.
+Call `requireSession()` in the dashboard layout and every protected server action. In JSON route handlers check `getSession()` and return 401 when signed out.
 
 3. **Redirect safety.** Validate the `next` parameter: only allow paths that start with a single `/`.
 

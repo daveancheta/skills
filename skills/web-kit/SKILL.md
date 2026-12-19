@@ -18,7 +18,8 @@ This stack is fixed. Do not swap libraries unless the user explicitly asks.
 | UI | shadcn/ui on Tailwind CSS. Follow the `dva-frontend` skill for the visual system (minimal black and white) when it is installed; otherwise use shadcn's Neutral base color |
 | Authentication | Better Auth |
 | Database | PostgreSQL on **Neon or Supabase (the user chooses)** |
-| ORM and migrations | Drizzle ORM and drizzle-kit |
+| Application API | Neon uses Drizzle ORM. Supabase uses server-side `@supabase/supabase-js`. |
+| Authentication and migrations | Both use the Better Auth Drizzle adapter and Drizzle Kit migrations. |
 | Client state | Zustand |
 | Forms | Native HTML forms with shadcn inputs and labels. Use Zustand as the only form state library, even when applying another skill's visual guidance. |
 | Validation | Use HTML constraints for immediate feedback and plain TypeScript runtime checks on the server. Do not add a schema validation library. |
@@ -68,6 +69,7 @@ app/
   (auth)/ ...               sign-in, sign-up (and reset pages if email is enabled)
   (dashboard)/ ...          protected layout, overview, settings
   api/auth/[...all]/route.ts
+  api/projects/route.ts
 components/
   ui/                       shadcn primitives
   auth/                     forms, social buttons, user menu
@@ -78,7 +80,7 @@ lib/
   auth-client.ts            Better Auth React client
 server/
   session.ts                getSession, requireSession
-  queries/ actions/         data access layer
+  projects.ts               selected database implementation
 stores/                     Zustand stores and providers
 proxy.ts                    (middleware.ts on Next.js 15 and earlier)
 drizzle.config.ts
@@ -103,7 +105,7 @@ Build the dashboard with shadcn components:
 
 - **Shell:** shadcn `Sidebar` layout, breadcrumb header, user menu with sign out.
 - **Overview:** a few real numbers and one data table backed by the example app table, with loading (Skeleton), empty, and error states.
-- **Example feature:** one complete create, list, update, delete flow on the example table (rename it to fit the user's domain). It proves the data layer, validation, and per-user scoping end to end.
+- **Projects:** follow [the dashboard CRUD example](references/database.md#6-dashboard-project-crud). Let users add, list, rename and delete their own projects. Use only the selected database implementation. Adapt the project name to the app's domain.
 - **Settings:** profile, security (password, sessions), and connected accounts if OAuth is enabled.
 
 ### 7. State
@@ -143,7 +145,7 @@ End with a short README section or message containing:
 
 ## Engineering rules
 
-- **Layered auth.** The proxy is only an optimistic redirect. Authority comes from `requireSession()` in layouts, server actions, and route handlers. Every query on user-owned data filters by the session's user id. Never accept a user id from the client.
+- **Layered auth.** Use `requireSession()` in layouts and server actions. JSON handlers check `getSession()` and return 401 when signed out. Every query on user-owned data filters by the session's user id. Never accept a user id from the client.
 - **Validate at every boundary.** Treat server action inputs and route handler bodies as untrusted. Check types, required fields, formats, and allowed ranges before using values. Return field errors for invalid input.
 - **Secrets stay on the server.** Only `NEXT_PUBLIC_APP_URL` is public. Never log secrets or full session objects.
 - **Server first.** Server components by default; `"use client"` only for interactivity.
