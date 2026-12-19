@@ -1,5 +1,5 @@
 ---
-name: frontend
+name: frontend-kit
 description: "Build professional, minimal black-and-white web UI with shadcn/ui, Tailwind and React. Use for any frontend work: pages, dashboards, components, forms, landing pages, redesigns and UI reviews."
 license: MIT
 ---
