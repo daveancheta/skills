@@ -5,7 +5,7 @@ Two skills for coding agents that build React interfaces and Next.js application
 | Choose | When you want to |
 | --- | --- |
 | [frontend-kit](skills/frontend-kit/SKILL.md) | Design, build, or review a black-and-white interface with React, Tailwind CSS, and shadcn/ui. |
-| [web-kit](skills/fullstack-kit/SKILL.md) | Set up a Next.js app with authentication, PostgreSQL, and a protected dashboard. |
+| [web-kit](skills/web-kit/SKILL.md) | Set up a Next.js app with authentication, PostgreSQL, and a protected dashboard. |
 
 ## Install with npx
 
@@ -20,10 +20,10 @@ npx skills add daveancheta/skills --skill "*"
 **Install a single kit**
 
 ```sh
-npx skills add daveancheta/skills --skill frontend-kit
+npx skills add daveancheta/skills --skill web-kit
 ```
 
-To install the frontend kit instead, replace `fullstack-kit` with `frontend-kit`.
+To install the frontend kit instead, replace `web-kit` with `frontend-kit`.
 
 Once installed, paste one of the example prompts below into your agent chat.
 
@@ -59,7 +59,7 @@ Describe the product, who uses it, and the main action they should take. For an 
 
 For builds, the skill starts with a design plan and wireframe. It uses a [monochrome theme](skills/frontend-kit/references/monochrome-theme.css) with black, white, and neutral grays.
 
-## fullstack-kit
+## web-kit
 
 Tell the agent whether the project is new or existing, then specify your preferences. The skill asks about missing choices before building.
 
@@ -67,14 +67,14 @@ Tell the agent whether the project is new or existing, then specify your prefere
 | --- | --- |
 | PostgreSQL host | Neon or Supabase |
 | Sign-in | Email and password, OAuth, or both |
-| OAuth providers | Google, GitHub, Apple, Microsoft, Discord, or another [supported provider](skills/fullstack-kit/references/oauth-providers.md) |
+| OAuth providers | Google, GitHub, Apple, Microsoft, Discord, or another [supported provider](skills/web-kit/references/oauth-providers.md) |
 | Email features | Email verification and password reset require an email service |
 
 **Start a new app**
 
-> Use fullstack-kit to create a Next.js invoice tracker for freelancers. Use Neon and GitHub OAuth only. Each freelancer should be able to create, view, edit, and delete their own invoices. Show overdue totals on the dashboard.
+> Use web-kit to create a Next.js invoice tracker for freelancers. Use Neon and GitHub OAuth only. Each freelancer should be able to create, view, edit, and delete their own invoices. Show overdue totals on the dashboard.
 
-The skill uses [Better Auth](skills/fullstack-kit/references/better-auth.md) for sign-in, [Drizzle](skills/fullstack-kit/references/database.md) for database access and migrations, and [Zustand](skills/fullstack-kit/references/zustand.md) for client UI state.
+The skill uses [Better Auth](skills/web-kit/references/better-auth.md) for sign-in, [Drizzle](skills/web-kit/references/database.md) for database access and migrations, and [Zustand](skills/web-kit/references/zustand.md) for client UI state.
 
 For local setup, copy the generated app’s `.env.example` to `.env.local` and fill in the credentials there. Keep real secrets out of chat and version control. Follow the app’s setup instructions for OAuth callbacks, migrations, and startup. Check which sign-in and database tests the agent could run with the available credentials.
 
@@ -82,7 +82,7 @@ For local setup, copy the generated app’s `.env.example` to `.env.local` and f
 
 Name both skills explicitly when you want the full application and the monochrome design system.
 
-> Use fullstack-kit for the app and frontend-kit for the UI. Extend my existing Next.js project with a booking dashboard for independent tutors. Use Supabase and Google OAuth only. Let tutors manage their own bookings and make today’s next lesson easy to find on mobile.
+> Use web-kit for the app and frontend-kit for the UI. Extend my existing Next.js project with a booking dashboard for independent tutors. Use Supabase and Google OAuth only. Let tutors manage their own bookings and make today’s next lesson easy to find on mobile.
 
 ## Availability
 

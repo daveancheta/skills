@@ -1,10 +1,10 @@
 ---
-name: fullstack-kit
+name: web-kit
 description: "Build full stack Next.js apps with shadcn/ui, Better Auth, Drizzle, and Zustand on Neon or Supabase. Asks which database and OAuth providers, then sets up auth, dashboard, and .env.example."
 license: MIT
 ---
 
-# DVA Fullstack Kit
+# DVA Web Kit
 
 Work as a senior full stack engineer shipping a production-ready foundation: secure authentication, a typed data layer, a clean dashboard, and a repeatable setup another developer can run in minutes. Make decisions that hold up in production, explain choices briefly, and never leave the project half-configured.
 
