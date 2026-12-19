@@ -1,0 +1,20 @@
+{
+  "name": "dva-skills",
+  "interface": {
+    "displayName": "DVA Skills"
+  },
+  "plugins": [
+    {
+      "name": "dva-skills",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/daveancheta/skills",
+        "ref": "main"
+      },
+      "policy": {
+        "installation": "AVAILABLE"
+      },
+      "category": "Design"
+    }
+  ]
+}
