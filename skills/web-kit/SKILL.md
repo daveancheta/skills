@@ -76,7 +76,6 @@ db/                         Drizzle client and schema
 lib/
   auth.ts                   Better Auth server config
   auth-client.ts            Better Auth React client
-  auth/providers.ts         provider registry
 server/
   session.ts                getSession, requireSession
   queries/ actions/         data access layer
