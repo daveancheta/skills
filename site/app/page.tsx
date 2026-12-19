@@ -6,7 +6,7 @@ import { Stack } from "./stack";
 const repository = "daveancheta/skills";
 const repo = `https://github.com/${repository}`;
 
-function GitHubLink() {
+function useGitHubStars() {
   const [stars, setStars] = useState<number | null>(null);
 
   useEffect(() => {
@@ -20,6 +20,10 @@ function GitHubLink() {
     return () => controller.abort();
   }, []);
 
+  return stars;
+}
+
+function GitHubLink({ stars }: { stars: number | null }) {
   const count = stars === null ? "" : `, ${stars} ${stars === 1 ? "star" : "stars"}`;
   return (
     <a className="github" href={repo} aria-label={`Star ${repository} on GitHub${count}`}>
@@ -131,6 +135,7 @@ function Kit({ kit }: {kit: typeof kits[number]}) {
 }
 
 export default function Home() {
+  const stars = useGitHubStars();
   const [selected, select] = useState("");
   const [paused, pause] = useState(false);
   const command = `npx skills add daveancheta/skills --skill ${selected || '"*"'}`;
@@ -144,11 +149,11 @@ export default function Home() {
     </div>
   );
   return <>
-    <header><nav>
+    <header id="top"><nav>
       <a className="brand" href="#"><span/>DVA Skills</a>
       <a href="#kits">Skills</a>
       <a href="#guide">How to use</a>
-      <GitHubLink/>
+      <GitHubLink stars={stars}/>
     </nav></header>
     <main>
       <section className="hero">
@@ -214,6 +219,35 @@ export default function Home() {
         </ol>
       </section>
     </main>
-    <footer>Built by <a href="https://github.com/daveancheta">Heaven Dave Ancheta</a><a href="#">Back to top ↑</a></footer>
+    <footer>
+      <div className="footerInner">
+        <div className="footerLinks">
+          <div className="footerBrand">
+            <a className="brand" href="#top"><span/>DVA Skills</a>
+            <p>Reusable instructions for coding agents building React and Next.js apps.</p>
+            <GitHubLink stars={stars}/>
+          </div>
+          <div>
+            <h3>Skills</h3>
+            {kits.map(kit => (
+              <a key={kit.name} href={`${repo}/blob/main/skills/${kit.name}/SKILL.md`}>
+                <Icon path={kit.icon}/>{kit.title}
+              </a>
+            ))}
+            <a href="#guide">How to use</a>
+          </div>
+          <div>
+            <h3>Project</h3>
+            <a href={`${repo}#readme`}>README</a>
+            <a href={`${repo}/issues`}>Report an issue</a>
+            <a href={`${repo}/commits/main`}>Latest changes</a>
+          </div>
+        </div>
+        <div className="credits">
+          <p>Built by <a href="https://github.com/daveancheta">Heaven Dave Ancheta</a></p>
+          <a href="#top">Back to top <Icon path="M12 20V4m-7 7 7-7 7 7"/></a>
+        </div>
+      </div>
+    </footer>
   </>;
 }
