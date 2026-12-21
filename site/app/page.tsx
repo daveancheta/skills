@@ -196,7 +196,7 @@ export default function Home() {
       <section className="hero">
         <div>
           <h1><span>Give your agent</span><span>new skills<span className="period">.</span></span></h1>
-          <p>Two installable kits for coding agents. Go from a rough idea to a React interface or a full-stack Next.js app.</p>
+          <p>Choose a kit and describe your idea. Your agent builds a React interface or a full-stack Next.js app.</p>
           {choices}
           <Copy key={selected} value={command}/>
         </div>
