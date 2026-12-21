@@ -169,6 +169,7 @@ h1>span+span { animation-delay:.09s }
 .tag:hover { transform:translateY(-3px); box-shadow:2px 5px black }
 .tag[aria-pressed=true] { background:black; color:white; box-shadow:none }
 .web-kit { right:6%; top:60% }
+.desktop-kit { left:5%; top:55% }
 .motion { position:absolute; right:1%; bottom:4%; border:1px solid #ddd; background:white }
 .motion svg { width:17px; stroke-width:2.5 }
 
@@ -201,6 +202,7 @@ dialog[open] { animation:enter .25s ease-out }
   .kit { padding:0 18px 20px; gap:14px }
   .preview { margin-inline:-18px }
   .web-kit { right:0; top:62% }
+  .desktop-kit { left:0; top:57% }
   .hero .command { min-height:62px }
 }
 h1,h2,strong,.brand,h3 { font-family:"Space Grotesk Variable",sans-serif }
@@ -240,3 +242,10 @@ article+article .preview { background:radial-gradient(#e6bb63 1px,transparent 1p
   .motion { display:none }
 }
 
+
+.kitGrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr)); gap:20px }
+.kitPicker { display:flex; gap:6px; margin-bottom:12px }
+.kitPicker button { display:flex; align-items:center; gap:6px; padding:9px 12px; border-radius:7px; font-size:14px; font-weight:700 }
+.kitPicker svg { width:16px; height:16px }
+.kitPicker button:hover { background:#ecedff }
+.kitPicker button[aria-pressed=true] { background:#5155ed; color:white }

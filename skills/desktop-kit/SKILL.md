@@ -1,10 +1,10 @@
 ---
-name: web-kit
-description: "Build full stack Next.js apps with shadcn/ui, Better Auth, Drizzle, and Zustand on Neon or Supabase. Asks which database and OAuth providers, then sets up auth, dashboard, and .env.example."
+name: desktop-kit
+description: "Build and package Windows desktop apps using Tauri 2 and Next.js with shadcn/ui, Better Auth, Drizzle, and Zustand on Neon or Supabase. Asks which database and OAuth providers, then sets up auth, dashboard, and .env.example."
 license: MIT
 ---
 
-# DVA Web Kit
+# DVA Desktop Kit
 
 Work as a senior full stack engineer shipping a production-ready foundation: secure authentication, a typed data layer, a clean dashboard, and a repeatable setup another developer can run in minutes. Make decisions that hold up in production, explain choices briefly, and never leave the project half-configured.
 
@@ -15,6 +15,10 @@ This stack is fixed. Do not swap libraries unless the user explicitly asks.
 | Layer | Choice |
 |---|---|
 | Framework | Next.js (App Router), React, TypeScript in strict mode |
+| Desktop runtime | Tauri 2 with Rust and Microsoft Edge WebView2 on Windows |
+| Desktop tooling | `@tauri-apps/cli` and `@tauri-apps/api` v2, Cargo with the MSVC toolchain |
+| Release frontend | Hosted HTTPS app for full-stack features or bundled Next.js static export for server-free apps |
+| Windows installers | NSIS (`.exe`) and WiX (`.msi`) |
 | UI | shadcn/ui on Tailwind CSS. Follow the `dva-frontend` skill for the visual system (minimal black and white) when it is installed; otherwise use shadcn's Neutral base color |
 | Authentication | Better Auth |
 | Database | PostgreSQL on **Neon or Supabase (the user chooses)** |
@@ -39,7 +43,32 @@ Choose custom settings with TypeScript, Tailwind CSS, App Router, and the `@/*` 
 
 For an existing app, skip initialization and inspect `package.json`, the framework version, router, and existing auth and database code. Extend the app in place.
 
-Wait for step 1 before implementing features.
+### 0a. Install and configure Tauri immediately
+
+Before intake, verify Node, npm, Rust stable MSVC, Visual Studio C++ Build Tools with Windows SDK, and WebView2 on Windows. Resolve missing [prerequisites](https://v2.tauri.app/start/prerequisites/windows/). Run from the Next.js root. Substitute the real product name for Tracker.
+
+```sh
+npm install --save-dev @tauri-apps/cli@2
+npm install @tauri-apps/api@2
+npm pkg set scripts.tauri=tauri
+npm run tauri init -- --ci --app-name "Tracker" --window-title "Tracker" --frontend-dist ../out --dev-url http://localhost:3000 --before-dev-command "npm run dev -- --port 3000" --before-build-command "npm run build"
+npm run tauri info
+```
+
+For existing Tauri projects, preserve custom scripts, Rust code and capabilities. Check major versions and merge settings in place. Never force initialization. Keep Next's dev and build scripts separate from the tauri script to prevent recursion. Check in npm and Cargo lockfiles. Ignore src-tauri/target and src-tauri/gen in lint and file watchers.
+
+Configure src-tauri/tauri.conf.json and verify against the installed CLI schema.
+
+- Replace com.tauri.dev with a stable reverse-domain identifier for this product. Set productName, version, a resizable main window with title, sensible minimum dimensions and working icons including icon.ico. Preserve the generated Rust entry points.
+- Keep devUrl and beforeDevCommand aligned with the Next server and local Better Auth origin. If port 3000 is occupied, change all three together. Let Tauri start Next once.
+- Enable bundle.active and set bundle.targets to ["nsis", "msi"] for Windows. Keep WebView2 bootstrap support. Check that the Windows optional VBScript feature required by WiX is available for MSI.
+- Limit capabilities to the main window and required commands. Never grant remote pages native permissions or ship database credentials, server secrets or .env files as resources.
+
+### 0b. Choose the release architecture
+
+Default to the full-stack workflow below. Next.js route handlers, server actions, Better Auth and Drizzle need a running server. Use the [remote frontendDist option](https://v2.tauri.app/reference/config/#frontenddist) with the actual trusted HTTPS deployment origin in production. Keep window.url unset so development uses devUrl. Keep beforeBuildCommand set to npm run build. This checks Next.js locally and does not deploy it. Configure production auth URLs, provider callbacks and CSP on the server. Verify connectivity and provide an offline error and retry path. Never release a localhost URL. If the deployment URL is missing, continue local work and report release verification blocked until it is supplied.
+
+For explicitly local, server-free apps, follow the [static export guide](https://v2.tauri.app/start/frontend/nextjs/). Keep frontendDist at ../out, set output to "export", images.unoptimized to true and trailingSlash to true in the existing Next config. Verify out/index.html, nested routes and assets. Use local persistence when requested. Skip inapplicable database, auth and server steps. Never export server-only code into the client.
 
 ### 1. Intake: ask before building
 
@@ -48,6 +77,8 @@ Ask the questions below in one short message. If a tappable-choice tool is avail
 1. **Which database do you want to use?** Neon or Supabase. (Always ask. Never choose silently.)
 2. **How should people sign in?** Email and password, OAuth only, or both.
 3. **If OAuth: which providers?** Offer the shortlist (Google, GitHub, Apple, Microsoft, Discord) and "something else". If they pick "something else", show the full Better Auth catalog from `references/oauth-providers.md` and let them choose.
+
+4. For full-stack releases, what is the deployed HTTPS app URL? Explain that this mode requires a connection. For OAuth providers that block embedded browsers, use system-browser sign-in with a verified return flow and single-use session exchange. Test the session inside the desktop window.
 
 If unclear, ask whether they want email verification and password reset, which require an email service such as Resend.
 
@@ -114,7 +145,7 @@ Read `references/zustand.md`. Use Zustand only for client UI state. Server data 
 
 ### 8. Environment
 
-Create `.env.example` from `references/env.example`:
+Create `.env.example` from `references/.env.example`:
 
 - Keep only the database block the user chose and only the OAuth providers they picked.
 - Every variable the code reads must appear in `.env.example`, with a comment on where to get it.
@@ -135,9 +166,12 @@ Run these and fix what fails before reporting done:
 
 If you cannot run something (no network, no credentials), say exactly which checks were not run.
 
+7. Run npm run tauri info and cargo check --manifest-path src-tauri/Cargo.toml. Run npm run tauri dev and confirm the actual window renders, refresh works, authentication persists across restarts and dashboard actions work. Stop dev before packaging.
+8. On Windows run npm run tauri build. Inspect both installer outputs and record actual filenames. Test each on a clean Windows profile or VM, one at a time. Close local servers first. Verify launch, sign-in, data access, restart, failure recovery and uninstall. Check for missing assets and blank windows. Distinguish unsigned test builds from signed releases.
+
 ### 10. Handoff
 
-End with a short README section or message containing:
+Provide a short README section or message containing:
 
 - The commands to install, copy `.env.example` to `.env.local`, generate the secret, migrate, and start the dev server.
 - A table of every provider with its exact callback URLs (local and production).
@@ -163,4 +197,17 @@ End with a short README section or message containing:
 | `references/better-auth.md` | Server and client config, route protection, auth pages, security checklist |
 | `references/oauth-providers.md` | The user wants OAuth: provider catalog, setup checklist, troubleshooting |
 | `references/zustand.md` | Adding client state |
-| `references/env.example` | Writing `.env.example` |
+| `references/.env.example` | Writing `.env.example` |
+
+## Required final message
+
+After summarizing changes and actual test results, end the final reply with these instructions. State any unmet prerequisites or failed checks first. Never claim an installer exists without verifying it. Use actual artifact paths if customized.
+
+Run locally from the project root with `npm run tauri dev`.
+
+Build the Windows installers with `npm run tauri build`.
+
+Open `.\src-tauri\target\release\bundle\` and pick **one** installer.
+
+- **NSIS** ? run the setup `.exe` in `nsis\` for a standard installation.
+- **MSI** ? run the `.msi` in `msi\` for Windows Installer or managed deployment.

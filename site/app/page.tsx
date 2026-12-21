@@ -38,12 +38,21 @@ function GitHubLink({ stars }: { stars: number | null }) {
     </a>
   );
 }
-const kit = {
+const webKit = {
   name: "web-kit", title: "Web Kit",
   summary: "Start a Next.js app with Better Auth, PostgreSQL, and a dashboard for managing records.",
   prompt: "Use web-kit to build a Next.js project tracker with Neon and GitHub sign-in only. Let each user add, rename, and delete their own projects from the dashboard.",
   icon: "M12 2 1 8l11 6 11-6zM2 12l10 5.5L22 12M2 16l10 5.5L22 16",
 };
+
+const desktopKit = {
+  name: "desktop-kit", title: "Desktop Kit",
+  summary: "Build a Windows app with Next.js and Tauri 2, then package it with NSIS and MSI.",
+  prompt: "Use desktop-kit to build a Windows project tracker with Neon and email sign-in. Let users manage their own projects and produce NSIS and MSI installers.",
+  icon: "M2 3h20v14H2zM12 17v4M7 21h10",
+};
+
+const kits = [webKit, desktopKit];
 
 function Icon({ path }: { path: string }) {
   return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path}/></svg>;
@@ -90,7 +99,7 @@ function Preview() {
   );
 }
 
-function Kit() {
+function Kit({ kit }: { kit: typeof webKit }) {
   const dialog = useRef<HTMLDialogElement>(null);
   return <article>
     <button className="kit" onClick={() => dialog.current?.showModal()} aria-haspopup="dialog">
@@ -156,6 +165,7 @@ function Header({ stars }: { stars: number | null }) {
 export default function Home() {
   const stars = useGitHubStars();
   const [paused, pause] = useState(false);
+  const [kit, setKit] = useState(webKit);
   const command = `npx skills add daveancheta/skills --skill ${kit.name}`;
   return <>
     <Header stars={stars}/>
@@ -163,8 +173,13 @@ export default function Home() {
       <section className="hero">
         <div>
           <h1><span>Give your agent</span><span>new skills<span className="period">.</span></span></h1>
-          <p>Describe your app and Web Kit guides your coding agent through building it with Next.js, authentication, and a PostgreSQL database.</p>
-          <Copy value={command}/>
+          <p>Build a Next.js app for the web or package it for Windows with Tauri.</p>
+          <div className="kitPicker" role="group" aria-label="Choose a kit">
+            {kits.map(item => <button key={item.name} aria-pressed={item === kit} onClick={() => setKit(item)}>
+              <Icon path={item.icon}/>{item.title}
+            </button>)}
+          </div>
+          <Copy key={kit.name} value={command}/>
         </div>
         <div className="scene" data-paused={paused}
           onPointerMove={event => {
@@ -178,7 +193,12 @@ export default function Home() {
             event.currentTarget.style.removeProperty("--y");
           }}>
           <Stack/>
-          <a className="tag web-kit" href="#kits">{kit.name}</a>
+          {kits.map(item => (
+            <button key={item.name} className={`tag ${item.name}`}
+              aria-pressed={kit === item} onClick={() => setKit(item)}>
+              {item.name}
+            </button>
+          ))}
           <button className="motion" aria-label={paused ? "Play animation" : "Pause animation"}
             onClick={() => pause(!paused)}>
             <Icon path={paused ? "M6 4v16l13-8Z" : "M8 5v14M16 5v14"}/>
@@ -188,20 +208,20 @@ export default function Home() {
       <section id="kits">
         <div className="sample">
           <span>Try this prompt</span>
-          <Copy prompt value={kit.prompt}/>
+          <Copy key={kit.name} prompt value={kit.prompt}/>
         </div>
-        <h2>Meet Web Kit</h2>
-        <Kit/>
+        <h2>Meet the kits</h2>
+        <div className="kitGrid">{kits.map(item => <Kit key={item.name} kit={item}/>)}</div>
       </section>
       <section id="guide">
-        <h2>How to use Web Kit</h2>
+        <h2>How to use {kit.title}</h2>
         <ol role="list">
           <li>
             <div>
               <h3>Install from your terminal</h3>
               <p>With <a href="https://nodejs.org/">Node.js</a> installed, run this command in your project folder. Select your coding agent when prompted.</p>
             </div>
-            <Copy value={command}/>
+            <Copy key={kit.name} value={command}/>
           </li>
           <li>
             <div>
@@ -218,14 +238,14 @@ export default function Home() {
         <div className="footerLinks">
           <div className="footerBrand">
             <a className="brand" href="#top"><span/>DVA Skills</a>
-            <p>Reusable instructions for coding agents building full-stack Next.js apps.</p>
+            <p>Reusable instructions for coding agents building web and Windows apps.</p>
             <GitHubLink stars={stars}/>
           </div>
           <div>
             <h3>Skills</h3>
-            <a href={`${repo}/blob/main/skills/${kit.name}/SKILL.md`}>
-              <Icon path={kit.icon}/>{kit.title}
-            </a>
+            {kits.map(item => <a key={item.name} href={`${repo}/blob/main/skills/${item.name}/SKILL.md`}>
+              <Icon path={item.icon}/>{item.title}
+            </a>)}
             <a href="#guide">How to use</a>
           </div>
           <div>

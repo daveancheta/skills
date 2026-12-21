@@ -1,10 +1,10 @@
 # DVA Skills
 
-Two skills for coding agents that build React interfaces and Next.js applications.
+Two skills for building Next.js web and Windows desktop apps.
 
 | Choose | When you want to |
 | --- | --- |
-| [frontend-kit](skills/frontend-kit/SKILL.md) | Design, build, or review a black-and-white interface with React, Tailwind CSS, and shadcn/ui. |
+| [desktop-kit](skills/desktop-kit/SKILL.md) | Package a Next.js app for Windows with Tauri 2, NSIS and MSI. |
 | [web-kit](skills/web-kit/SKILL.md) | Set up a Next.js app with authentication, PostgreSQL, and a protected dashboard. |
 
 ## Install with npx
@@ -23,7 +23,9 @@ npx skills add daveancheta/skills --skill "*"
 npx skills add daveancheta/skills --skill web-kit
 ```
 
-To install the frontend kit instead, replace `web-kit` with `frontend-kit`.
+```sh
+npx skills add daveancheta/skills --skill desktop-kit
+```
 
 Once installed, paste one of the example prompts below into your agent chat.
 
@@ -39,25 +41,19 @@ Open the project you want to work on in your coding agent. If the agent can read
 
 2. Give your agent the path to the skill. Replace the sample path below with your checkout location.
 
-   > Read C:/projects/dva-skills/skills/frontend-kit/SKILL.md and follow it in my current project. Build a sign-in form for a photographer’s client gallery. Clients should be able to enter their email and request a sign-in link.
+   > Read C:/projects/dva-skills/skills/desktop-kit/SKILL.md and follow it to build a Windows project tracker.
 
 3. If your agent can only read the current project, copy the entire skill folder into the project and use its new path. Keep the `references/` folder alongside `SKILL.md`.
 
 If your agent already has the skills installed, use the prompts below directly. Paste them into the agent chat.
 
-## frontend-kit
+## desktop-kit
 
-Describe the product, who uses it, and the main action they should take. For an existing screen, include its route or file path and say whether you want a review or code changes.
+> Use desktop-kit to build a Windows project tracker with Neon and email sign-in. Let users manage their own projects and generate NSIS and MSI installers.
 
-**Build a dashboard**
+The agent sets up Next.js, then installs Tauri 2 and configures the Windows build. Full-stack releases connect to your deployed HTTPS app. Server-free apps can bundle a static export.
 
-> Use frontend-kit to build an invoice dashboard for freelancers. Make overdue invoices easy to find. Include a sortable table, a status filter, and a way to create an invoice. Use sample data and cover loading, empty, and error states.
-
-**Review an existing screen**
-
-> Use frontend-kit to review the checkout form at /checkout. Check keyboard navigation, field errors, and readability in light and dark mode at 320px, 768px, and 1280px. Report issues in priority order without editing files.
-
-For builds, the skill starts with a design plan and wireframe. It uses a [monochrome theme](skills/frontend-kit/references/monochrome-theme.css) with black, white, and neutral grays.
+Run `npm run tauri dev` locally and `npm run tauri build` to package on Windows. Under `.\src-tauri\target\release\bundle\`, choose either the NSIS setup executable in `nsis\` or the Windows Installer package in `msi\`.
 
 ## web-kit
 
@@ -77,12 +73,6 @@ Tell the agent whether the project is new or existing, then specify your prefere
 The skill uses [Better Auth](skills/web-kit/references/better-auth.md) for sign-in, [Drizzle](skills/web-kit/references/database.md) for database access and migrations, and [Zustand](skills/web-kit/references/zustand.md) for client UI state.
 
 For local setup, copy the generated app’s `.env.example` to `.env.local` and fill in the credentials there. Keep real secrets out of chat and version control. Follow the app’s setup instructions for OAuth callbacks, migrations, and startup. Check which sign-in and database tests the agent could run with the available credentials.
-
-## Use both skills together
-
-Name both skills explicitly when you want the full application and the monochrome design system.
-
-> Use web-kit for the app and frontend-kit for the UI. Extend my existing Next.js project with a booking dashboard for independent tutors. Use Supabase and Google OAuth only. Let tutors manage their own bookings and make today’s next lesson easy to find on mobile.
 
 ## Availability
 

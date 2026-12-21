@@ -10,12 +10,12 @@
   },
   "plugins": [
      {
-      "name": "frontend-kit",
-      "description": "Ready-to-use skills for full stack development: frontend, backend, databases, APIs, and deployment workflows",
+      "name": "desktop-kit",
+      "description": "Build Next.js desktop apps with Tauri 2 and package Windows NSIS and MSI installers.",
       "source": "./",
       "strict": false,
       "skills": [
-        "./skills/frontend-kit"
+        "./skills/desktop-kit"
       ]
     },
     {
