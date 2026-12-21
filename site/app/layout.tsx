@@ -5,7 +5,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "DVA Skills — Skills for coding agents",
-  description: "Install reusable agent skills for React interfaces and full-stack Next.js apps.",
+  description: "Install Web Kit to build full-stack Next.js apps with your coding agent.",
   icons: { icon: "/mark.svg" },
 };
 

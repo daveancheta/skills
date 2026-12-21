@@ -38,20 +38,12 @@ function GitHubLink({ stars }: { stars: number | null }) {
     </a>
   );
 }
-const kits = [
-  {
-    name: "frontend-kit", title: "Frontend Kit",
-    summary: "Build accessible, monochrome interfaces with React, Tailwind CSS, and shadcn/ui.",
-    prompt: "Use frontend-kit to build a dashboard for freelance designers. Put overdue invoices first and include a client filter, a light theme, and an empty state.",
-    icon: "M3 4h18v16H3zM3 9h18M9 9v11",
-  },
-  {
-    name: "web-kit", title: "Web Kit",
-    summary: "Start a Next.js app with Better Auth, PostgreSQL, and a dashboard for managing records.",
-    prompt: "Use web-kit to build a Next.js project tracker with Neon and GitHub sign-in only. Let each user add, rename, and delete their own projects from the dashboard.",
-    icon: "M12 2 1 8l11 6 11-6zM2 12l10 5.5L22 12M2 16l10 5.5L22 16",
-  }
-];
+const kit = {
+  name: "web-kit", title: "Web Kit",
+  summary: "Start a Next.js app with Better Auth, PostgreSQL, and a dashboard for managing records.",
+  prompt: "Use web-kit to build a Next.js project tracker with Neon and GitHub sign-in only. Let each user add, rename, and delete their own projects from the dashboard.",
+  icon: "M12 2 1 8l11 6 11-6zM2 12l10 5.5L22 12M2 16l10 5.5L22 16",
+};
 
 function Icon({ path }: { path: string }) {
   return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={path}/></svg>;
@@ -79,45 +71,30 @@ function Copy({ value, prompt = false }: { value: string; prompt?: boolean }) {
   </div>;
 }
 
-function Preview({ frontend }: { frontend: boolean }) {
+function Preview() {
   return (
     <span className="preview" aria-hidden="true">
       <svg viewBox="0 0 360 150" fill="white" stroke="black" strokeWidth="1.6">
-        {frontend ? <>
-          <rect x="68" y="23" width="216" height="144" rx="8" fill="black"/>
-          <rect x="63" y="18" width="216" height="144" rx="8"/>
-          <path d="M63 42H279M112 42V150"/>
-          <path d="M76 30h1m8 0h1m8 0h1" strokeWidth="4" strokeLinecap="round"/>
-          <path d="M74 58h26M74 72h20M74 86h24M74 100h15" stroke="#888" strokeWidth="3"/>
-          <path d="M128 61h68" strokeWidth="7"/>
-          <path d="M128 76h96M128 84h70" stroke="#aaa" strokeWidth="3"/>
-          <rect x="128" y="98" width="68" height="35" rx="4" fill="black"/>
-          <rect x="205" y="98" width="58" height="35" rx="4"/>
-          <g className="cursor">
-            <path d="M0 0 9 34 15 22 26 35 33 29 21 16 34 14Z" fill="black" stroke="white" strokeWidth="2.5"/>
-          </g>
-        </> : <>
-          <path className="signal" d="M52 76H308M180 14V138" strokeDasharray="5 5"/>
-          <rect x="144" y="43" width="76" height="76" rx="14" fill="black"/>
-          <rect x="140" y="39" width="76" height="76" rx="14"/>
-          <path d="M178 55 152 69 178 83 204 69Z" fill="black"/>
-          <path d="m153 78 25 13 25-13m-50 9 25 13 25-13" strokeWidth="3" fill="none"/>
-          <rect x="26" y="50" width="52" height="52" rx="11"/>
-          <path d="M39 87V73H65V87ZM44 73V68a8 8 0 0 1 16 0v5M52 78v5"/>
-          <rect x="282" y="50" width="52" height="52" rx="11"/>
-          <path d="M295 66V86a13 5 0 0 0 26 0V66M295 76a13 5 0 0 0 26 0"/>
-          <ellipse cx="308" cy="66" rx="13" ry="5"/>
-        </>}
+        <path className="signal" d="M52 76H308M180 14V138" strokeDasharray="5 5"/>
+        <rect x="144" y="43" width="76" height="76" rx="14" fill="black"/>
+        <rect x="140" y="39" width="76" height="76" rx="14"/>
+        <path d="M178 55 152 69 178 83 204 69Z" fill="black"/>
+        <path d="m153 78 25 13 25-13m-50 9 25 13 25-13" strokeWidth="3" fill="none"/>
+        <rect x="26" y="50" width="52" height="52" rx="11"/>
+        <path d="M39 87V73H65V87ZM44 73V68a8 8 0 0 1 16 0v5M52 78v5"/>
+        <rect x="282" y="50" width="52" height="52" rx="11"/>
+        <path d="M295 66V86a13 5 0 0 0 26 0V66M295 76a13 5 0 0 0 26 0"/>
+        <ellipse cx="308" cy="66" rx="13" ry="5"/>
       </svg>
     </span>
   );
 }
 
-function Kit({ kit }: {kit: typeof kits[number]}) {
+function Kit() {
   const dialog = useRef<HTMLDialogElement>(null);
   return <article>
     <button className="kit" onClick={() => dialog.current?.showModal()} aria-haspopup="dialog">
-      <Preview frontend={kit.name === "frontend-kit"}/>
+      <Preview/>
       <span><strong>{kit.title}</strong><span className="description">{kit.summary}</span></span>
       <Icon path="M5 19 19 5M6 5h13v13"/>
     </button>
@@ -178,29 +155,18 @@ function Header({ stars }: { stars: number | null }) {
 
 export default function Home() {
   const stars = useGitHubStars();
-  const [selected, select] = useState("");
   const [paused, pause] = useState(false);
-  const command = `npx skills add daveancheta/skills --skill ${selected || '"*"'}`;
-  const prompt = kits.find(kit => kit.name === selected)?.prompt ??
-    "Use frontend-kit and web-kit to build a client portal for a design studio. Add Google sign-in, a project list, and a mobile-friendly dashboard.";
-  const choices = (
-    <div className="choices" role="group" aria-label="Choose skills to install">
-      <button aria-pressed={!selected} onClick={() => select("")}>Both kits</button>
-      {kits.map(kit => <button key={kit.name} aria-pressed={selected === kit.name}
-        onClick={() => select(kit.name)}><Icon path={kit.icon}/>{kit.title}</button>)}
-    </div>
-  );
+  const command = `npx skills add daveancheta/skills --skill ${kit.name}`;
   return <>
     <Header stars={stars}/>
     <main id="top">
       <section className="hero">
         <div>
           <h1><span>Give your agent</span><span>new skills<span className="period">.</span></span></h1>
-          <p>Choose a kit and describe your idea. Your agent builds a React interface or a full-stack Next.js app.</p>
-          {choices}
-          <Copy key={selected} value={command}/>
+          <p>Describe your app and Web Kit guides your coding agent through building it with Next.js, authentication, and a PostgreSQL database.</p>
+          <Copy value={command}/>
         </div>
-        <div className="scene" data-kit={selected} data-paused={paused}
+        <div className="scene" data-paused={paused}
           onPointerMove={event => {
             if (paused || event.pointerType !== "mouse") return;
             const box = event.currentTarget.getBoundingClientRect();
@@ -212,9 +178,7 @@ export default function Home() {
             event.currentTarget.style.removeProperty("--y");
           }}>
           <Stack/>
-          {kits.map(kit => <button key={kit.name} className={"tag " + kit.name}
-            aria-label={"Select " + kit.title} aria-pressed={selected === kit.name}
-            onClick={() => select(selected === kit.name ? "" : kit.name)}>{kit.name}</button>)}
+          <a className="tag web-kit" href="#kits">{kit.name}</a>
           <button className="motion" aria-label={paused ? "Play animation" : "Pause animation"}
             onClick={() => pause(!paused)}>
             <Icon path={paused ? "M6 4v16l13-8Z" : "M8 5v14M16 5v14"}/>
@@ -224,34 +188,27 @@ export default function Home() {
       <section id="kits">
         <div className="sample">
           <span>Try this prompt</span>
-          <Copy key={selected} prompt value={prompt}/>
+          <Copy prompt value={kit.prompt}/>
         </div>
-        <h2>Meet the kits</h2>
-        <div className="kits">{kits.map(kit => <Kit key={kit.name} kit={kit}/>)}</div>
+        <h2>Meet Web Kit</h2>
+        <Kit/>
       </section>
       <section id="guide">
-        <h2>How to use DVA Skills</h2>
+        <h2>How to use Web Kit</h2>
         <ol role="list">
-          <li>
-            <div>
-              <h3>Pick your kit</h3>
-              <p>Choose Frontend Kit for UI work, Web Kit for a full-stack app, or both to combine them.</p>
-            </div>
-            {choices}
-          </li>
           <li>
             <div>
               <h3>Install from your terminal</h3>
               <p>With <a href="https://nodejs.org/">Node.js</a> installed, run this command in your project folder. Select your coding agent when prompted.</p>
             </div>
-            <Copy key={selected} value={command}/>
+            <Copy value={command}/>
           </li>
           <li>
             <div>
               <h3>Send your first prompt</h3>
-              <p>Paste this example into your agent’s chat. Keep the kit names and swap in your own project details.</p>
+              <p>Paste this example into your agent’s chat. Keep the kit name and swap in your own project details.</p>
             </div>
-            <Copy key={selected} value={prompt} prompt/>
+            <Copy value={kit.prompt} prompt/>
           </li>
         </ol>
       </section>
@@ -261,16 +218,14 @@ export default function Home() {
         <div className="footerLinks">
           <div className="footerBrand">
             <a className="brand" href="#top"><span/>DVA Skills</a>
-            <p>Reusable instructions for coding agents building React and Next.js apps.</p>
+            <p>Reusable instructions for coding agents building full-stack Next.js apps.</p>
             <GitHubLink stars={stars}/>
           </div>
           <div>
             <h3>Skills</h3>
-            {kits.map(kit => (
-              <a key={kit.name} href={`${repo}/blob/main/skills/${kit.name}/SKILL.md`}>
-                <Icon path={kit.icon}/>{kit.title}
-              </a>
-            ))}
+            <a href={`${repo}/blob/main/skills/${kit.name}/SKILL.md`}>
+              <Icon path={kit.icon}/>{kit.title}
+            </a>
             <a href="#guide">How to use</a>
           </div>
           <div>
